@@ -329,3 +329,26 @@ def _ancestors(p: Protocol, nid: str) -> set[str]:
             seen.add(q)
             stack.extend(by_id[q].parents)
     return seen
+
+
+def candidate_values(spec) -> np.ndarray:
+    """Candidate values of one condition from a list, or from a continuous range discretised beforehand.
+
+    Accepted forms: ``[1, 3, 5]``; ``{"candidates": [...]}``; ``{"range": [lo, hi], "n": 8}`` (evenly spaced,
+    endpoints included); ``{"range": [lo, hi], "step": 0.5}``; add ``"scale": "log"`` for log spacing with ``n``.
+    ProtocolUCB works on a finite set of candidates, so a continuous condition is optimised over this grid.
+    """
+    if isinstance(spec, Mapping):
+        if "candidates" in spec:
+            return np.asarray(spec["candidates"], dtype=np.float64)
+        if "range" in spec:
+            lo, hi = (float(v) for v in spec["range"])
+            if "step" in spec:
+                step = float(spec["step"])
+                return np.round(np.arange(lo, hi + step / 2, step), 12)
+            n = int(spec.get("n", 5))
+            if spec.get("scale") == "log":
+                return np.geomspace(lo, hi, n)
+            return np.linspace(lo, hi, n)
+        raise ValueError(f"cannot read candidate values from {dict(spec)}")
+    return np.asarray(spec, dtype=np.float64).reshape(-1)

@@ -16,9 +16,10 @@ written by hand::
         type: Sequencing
         parents: [assembly]
     output: sequencing          # the operation whose result is measured
+                                # (an operation with `repeat: 3` is a loop of 3 passes, unrolled into a chain)
     conditions:                 # candidate values of each condition (or a list directly)
       ratio: {unit: "insert:vector", candidates: [1, 3, 5]}
-      cycles: [10, 30, 50]
+      cycles: {range: [10, 50], n: 5}   # a continuous range, discretised beforehand (n points or step)
     operation_types:            # optional Gaussian-process hyperparameters
       Mix: {amplitude: 0.7, lengthscale: 2.0}
 
@@ -32,7 +33,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from ._graph import adapt_operation_types, build_protocol, split_types_by_input_dim
-from .library import OperationType, Protocol, ProtocolLibrary, grid
+from .library import OperationType, Protocol, ProtocolLibrary, candidate_values, grid
 
 
 def _load(source) -> dict:
@@ -48,20 +49,24 @@ def protocol_from_spec(source, candidates: Mapping[str, Sequence[float]] | None 
     spec = _load(source)
     name = name or spec.get("name") or (pathlib.Path(source).stem if not isinstance(source, Mapping) else "protocol")
     if candidates is None:
-        columns = {}
-        for cname, c in (spec.get("conditions") or {}).items():
-            values = c.get("candidates") if isinstance(c, Mapping) else c
-            if values is None:
-                raise ValueError(f"{name}: condition {cname!r} has no candidates")
-            columns[cname] = [float(v) for v in values]
+        columns = {cname: list(candidate_values(c)) for cname, c in (spec.get("conditions") or {}).items()}
         candidates = columns if spec.get("candidate_table") else (grid(**columns) if columns else {})
-    nodes = {}
+    nodes, last = {}, {}
     for op in spec.get("operations") or []:
-        nodes[str(op["id"])] = (str(op["type"]), [str(p) for p in op.get("parents") or []],
-                                [str(c) for c in op.get("conditions") or []])
-    if spec.get("output") not in nodes:
+        oid, typ = str(op["id"]), str(op["type"])
+        parents = [last.get(str(p), str(p)) for p in op.get("parents") or []]
+        conds = [str(c) for c in op.get("conditions") or []]
+        repeat = int(op.get("repeat", 1))  # a loop of `repeat` passes, unrolled into a chain
+        prev = None
+        for k in range(repeat):
+            nid = oid if k == 0 else f"{oid}[{k + 1}]"
+            nodes[nid] = (typ, parents if k == 0 else [prev], conds)
+            prev = nid
+        last[oid] = prev
+    output = last.get(str(spec.get("output")), str(spec.get("output")))
+    if output not in nodes:
         raise ValueError(f"{name}: output {spec.get('output')!r} is not one of the operations")
-    return build_protocol(name, nodes, str(spec["output"]), candidates)
+    return build_protocol(name, nodes, output, candidates)
 
 
 def spec_operation_types(sources: Sequence[Any]) -> dict[str, OperationType]:

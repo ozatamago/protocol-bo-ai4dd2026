@@ -343,10 +343,10 @@ def save_ofplang(structure: Mapping[str, Any], directory: str | pathlib.Path, *,
 def read_candidates(conditions_path: str | pathlib.Path) -> dict[str, list[float]]:
     """Candidate table (grid of the candidate values) from a ``<name>.conditions.yaml`` file."""
     import yaml
-    from .library import grid
+    from .library import candidate_values, grid
 
     data = yaml.safe_load(pathlib.Path(conditions_path).read_text())
-    return grid(**{k: v["candidates"] for k, v in (data.get("conditions") or {}).items()})
+    return grid(**{k: candidate_values(v) for k, v in (data.get("conditions") or {}).items()})
 
 
 def load_structured(doc_paths: Sequence[str | pathlib.Path], operation_types=None, **kwargs):

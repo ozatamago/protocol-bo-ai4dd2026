@@ -25,6 +25,7 @@ code reproduce the published records bit for bit ([Verification](#verification-o
 - [Quick start](#quick-start)
 - [One command](#one-command)
 - [Using ProtocolUCB on your own protocols](#using-protocolucb-on-your-own-protocols)
+- [What ProtocolUCB cannot do](#what-protocolucb-cannot-do)
 - [Validation of the protocolucb API](#validation-of-the-protocolucb-api)
 - [Repository structure](#repository-structure)
 - [Requirements](#requirements)
@@ -189,6 +190,31 @@ See [examples/quickstart.py](examples/quickstart.py), [examples/dna_assembly/](e
   that the network of the 16-protocol library of Section 4.2 written with this API reproduces the paper's objective
   draws (to 2e-8). `validation/` runs the API on the paper's Section 4.2 replicates and compares its regrets with the
   paper's ProtocolUCB records (see [Validation of the protocolucb API](#validation-of-the-protocolucb-api)).
+
+## What ProtocolUCB cannot do
+
+Protocol languages such as ofplang, LabOP and Autoprotocol allow protocols that ProtocolUCB does not accept. The
+loaders reject them with an error (or need an explicit choice), because the model has a fixed structure:
+
+- **Steps that depend on intermediate results are not supported.** ProtocolUCB needs the graph of a protocol to be
+  fixed before the experiment runs. A branch decided by a measurement made during the run (e.g. "if the OD is
+  below 0.5, add more medium") and a loop that repeats until a condition is met ("passage until confluent") cannot
+  be modelled as such. They can only be used with the arm or the number of repetitions fixed in advance
+  (`branch_arms`, `loop_iterations`, `repeat`), and each fixed choice is then a separate protocol.
+- **Only one measured output per protocol is optimised.** ProtocolUCB maximises a single scalar response. Optimising
+  several measurements at once (multi-objective optimisation, or constraints on a second measurement) is not
+  supported; combine them into one score before using ProtocolUCB, or optimise them separately.
+
+Other requirements, which the loaders handle where they can:
+
+- Loops with a fixed number of passes are unrolled into a chain (ofplang `fold` and `do_while` with
+  `loop_iterations`, `repeat` in the protocolucb YAML format); a feedback loop of unknown length is the case above.
+- Conditions take values in a finite set; a continuous condition is discretised beforehand (`{range: [lo, hi], n: 8}`
+  or `step`).
+- The measured (terminal) operation is integrated out exactly and must be of a type that no other operation uses
+  (the loaders rename it when needed).
+- Hyperparameters of the operation models are fixed by the user, as in the paper; they are not learned from data.
+- The cost grows with the number of distinct input points of each operation type; large libraries need a GPU.
 
 ## Validation of the protocolucb API
 

@@ -92,6 +92,7 @@ def main():
     ap.add_argument("--reps", type=int, default=20)
     ap.add_argument("--rounds", type=int, default=12)
     ap.add_argument("--particles", type=int, default=512)
+    ap.add_argument("--out", default=os.path.join(os.path.dirname(__file__), "..", "results", "api_validation", "branch_merge.npz"))
     a = ap.parse_args()
     lib = library()
     print(lib.summary())
@@ -101,6 +102,8 @@ def main():
           f"(reference ESS {ess:.0f}; {nres} resamplings) [{time.time() - t0:.0f} s]")
     t0 = time.time()
     ucb, rnd = optimisation(lib, a.reps, a.rounds, a.particles)
+    np.savez(a.out, ucb=ucb, random=rnd, observations=np.arange(a.rounds + 1) + 2, posterior_max_mean_error=dm,
+             posterior_max_sd_error=ds)
     boot = lambda v: np.percentile(np.random.default_rng(0).choice(v, (10000, len(v))).mean(1), [2.5, 97.5])
     print(f"\n2. simple regret over {a.reps} objectives drawn from the prior (after 2 initial observations) "
           f"[{time.time() - t0:.0f} s]")

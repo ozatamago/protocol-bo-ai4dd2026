@@ -9,7 +9,8 @@
    a file with one entry per protocol). An entry lists candidate values per condition, and for LabOP and
    Autoprotocol which values are the conditions (``parameters``) and which step is measured (``output``)::
 
-       conditions: {temp: [30, 37, 42], time: [30, 60]}   # every combination is a candidate
+       conditions: {temp: [30, 37, 42], time: {range: [10, 120], n: 6}}   # every combination is a candidate;
+                                                                          # ranges are discretised (n points or step)
        parameters: {temp: CallBehaviorAction9.temperature, time: CallBehaviorAction9.duration}
        output: CallBehaviorAction10
 
@@ -76,12 +77,9 @@ def protocol_name(path: str) -> str:
 
 
 def _candidates(entry: Mapping[str, Any]) -> dict:
-    from .library import grid
+    from .library import candidate_values, grid
 
-    columns = {}
-    for name, value in (entry.get("conditions") or {}).items():
-        values = value.get("candidates") if isinstance(value, Mapping) else value
-        columns[name] = [float(v) for v in values]
+    columns = {name: list(candidate_values(value)) for name, value in (entry.get("conditions") or {}).items()}
     return columns if entry.get("candidate_table") else grid(**columns)
 
 

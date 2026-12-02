@@ -130,3 +130,21 @@ def test_protocolsio_to_spec(tmp_path):
 
     lib = load_spec([save_spec(RAW, tmp_path / "od.yaml")])
     assert by_id(lib.protocols[0])["measure"].type == "MeasureAbsorbance"
+
+
+def test_continuous_ranges_are_discretised():
+    from protocolucb import candidate_values
+
+    assert list(candidate_values({"range": [30, 42], "n": 4})) == [30.0, 34.0, 38.0, 42.0]
+    assert list(candidate_values({"range": [0, 1], "step": 0.25})) == [0.0, 0.25, 0.5, 0.75, 1.0]
+    assert candidate_values({"range": [1, 100], "n": 3, "scale": "log"})[1] == pytest.approx(10.0)
+    spec = dict(SPEC, conditions={"ratio": {"range": [1, 5], "n": 3}, "cycles": {"range": [10, 50], "step": 20}})
+    assert protocol_from_spec(spec).n_candidates == 9
+
+
+def test_repeat_unrolls_a_loop():
+    spec = dict(SPEC, operations=[{"id": "mix", "type": "Mix", "conditions": ["ratio"]},
+                                  {"id": "passage", "type": "Passage", "parents": ["mix"], "repeat": 3},
+                                  {"id": "seq", "type": "Sequencing", "parents": ["passage"]}])
+    n = by_id(protocol_from_spec(spec))
+    assert n["passage[3]"].parents == ("passage[2]",) and n["seq"].parents == ("passage[3]",)
