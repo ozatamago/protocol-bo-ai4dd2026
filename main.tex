@@ -1,0 +1,102 @@
+\documentclass{article}
+
+% Camera-ready version (accepted to AI4DD; double-blind workshop track).
+\usepackage[dblblindworkshop, final]{neurips_2026}
+\workshoptitle{AI for Drug Discovery -- Bridging the Translation Gap}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{booktabs}
+\usepackage{array,longtable}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{url}
+
+% Keep the official neurips_2026.sty file itself unchanged.  With `final`,
+% the footer is produced by the style file:
+% "40th Conference on Neural Information Processing Systems (NeurIPS 2026).
+%  Workshop: AI for Drug Discovery -- Bridging the Translation Gap."
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{assumption}{Assumption}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\floatstyle{ruled}
+\newfloat{algorithm}{tbp}{loa}
+\floatname{algorithm}{Algorithm}
+\makeatletter
+\renewcommand{\fnum@algorithm}{\fname@algorithm~\thealgorithm:}
+\makeatother
+
+\title{Bayesian Optimization of Protocols}
+
+\author{%
+  Yusuke Ozaki$^{1,2,3}$\thanks{Corresponding author: \texttt{yusuke.ozaki@riken.jp}}
+  \qquad
+  Kazunari Kaizu$^{1,2,4}$
+  \qquad
+  Koichi Takahashi$^{1,2}$ \\[0.6em]
+  \normalfont\small
+  $^{1}$RIKEN Center for Biosystems Dynamics Research \\
+  \normalfont\small
+  $^{2}$Advanced General Intelligence for Science Program (AGIS) \\
+  \normalfont\small
+  $^{3}$Kwansei Gakuin University, Department of Engineering, Program of Computer Science \\
+  \normalfont\small
+  $^{4}$Cell Modeling and Simulation Group, The Exploratory Research Center on Life and Living Systems, \\
+  \normalfont\small
+  National Institutes of Natural Sciences
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Automated laboratories must choose both an experimental protocol and its
+operating conditions.  Bayesian optimization of function networks exploits
+composition within a fixed protocol but does not model transfer across a
+library of related protocols.  Optimizing such a library from noisy terminal
+responses alone remains challenging.  ProtocolUCB uses reusable operations as
+units of transfer by composing shared Bayesian operation models and applying
+an upper confidence bound over protocol--condition pairs.  Under correct model
+specification and regularity conditions, its posterior-mean recommendations
+approach the set of global maximizers almost surely.  In synthetic experiments,
+compositional modeling lowers final simple regret relative to fixed-hyperparameter
+GP-UCB on compositional objectives.  Across 16 protocols, sharing reduces mean
+protocol-wise simple regret by 22\% at $T=40$ relative to an independent
+compositional model.  This formulation extends Bayesian optimization from
+tuning a protocol to learning across a library of related experiments,
+providing a framework for automated laboratories.
+\end{abstract}
+
+\input{sections/introduction}
+\input{sections/protocol_bo}
+\providecommand{\theorysectionfile}{sections/theoretical_analysis_compact}
+\input{\theorysectionfile}
+\input{sections/numerical_experiments}
+\input{sections/conclusion_discussion}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+% Appendices do not count toward the AI4DD main-text page limit.
+\appendix
+\input{appendices/notation}
+\providecommand{\theoryappendixpreface}{}
+\theoryappendixpreface
+\input{appendices/theory_details}
+\input{appendices/experiment_details}
+
+\end{document}

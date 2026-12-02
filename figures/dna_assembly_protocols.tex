@@ -1,0 +1,121 @@
+\begin{figure}[H]
+  \centering
+  \begingroup
+  \sffamily
+  \setlength{\unitlength}{1mm}
+  \setlength{\fboxrule}{0.45pt}
+  \newcommand{\sharedop}[4]{%
+    \put(#1,#2){\color{blue!8}\rule{#3mm}{5.4mm}}%
+    \put(#1,#2){\color{blue!65!black}\framebox(#3,5.4){%
+      \color{black}\scriptsize #4}}}
+  \newcommand{\assemblyop}[4]{%
+    \put(#1,#2){\color{orange!12}\rule{#3mm}{5.4mm}}%
+    \put(#1,#2){\color{orange!75!black}\framebox(#3,5.4){%
+      \color{black}\scriptsize #4}}}
+  \newcommand{\flowarrow}[3]{%
+    % Mask the enclosing dashed bands before drawing the foreground arrow.
+    \put(#1,#2){\color{white}\linethickness{1.2pt}\line(1,0){#3}}%
+    \put(#1,#2){\color{black}\vector(1,0){#3}}}
+  \newcommand{\parameterinput}[3]{%
+    \put(#1,#2){\makebox(0,0){\scriptsize #3}}%
+    \put(#1,#2){%
+      \begin{picture}(0,4.1)
+        \put(0,2){\vector(0,1){2.1}}%
+      \end{picture}}}
+  \newcommand{\sharedband}[2]{%
+    \put(#1,5){\color{blue!3}\rule{#2mm}{42mm}}%
+    \put(#1,5){\color{blue!50}\dashbox{0.8}(#2,42){}}%
+    \put(#1,45.2){\makebox(#2,0){\color{blue!65!black}\scriptsize reused}}}
+  \newcommand{\colorswatch}[2]{%
+    \fcolorbox{#1}{#2}{\rule{0pt}{1.1ex}\rule{1.1ex}{0pt}}}
+
+  \begin{picture}(139.5,48)
+    % Repeated operation types are grouped vertically as well as by color.
+    \sharedband{23}{13}
+    \sharedband{65.5}{23}
+    \sharedband{90.5}{16}
+    \sharedband{108.5}{21}
+
+    % Protocol p_1.
+    \put(0,39){\makebox(0,0)[l]{\scriptsize $p_1$}}
+    \put(6,39){\makebox(0,0)[l]{\scriptsize DNA parts}}
+    \flowarrow{21}{39}{4}
+    \sharedop{25}{36.3}{9}{Mix}
+    \flowarrow{35.2}{39}{5.3}
+    \assemblyop{40.5}{36.3}{21}{Golden Gate}
+    \flowarrow{62.7}{39}{4.3}
+    \sharedop{67}{36.3}{20}{Electroporation}
+    \flowarrow{88.2}{39}{3.8}
+    \sharedop{92}{36.3}{13}{Culture}
+    \flowarrow{106.2}{39}{3.8}
+    \sharedop{110}{36.3}{18}{Sequencing}
+    \flowarrow{129.2}{39}{3.8}
+    \put(134,39){\makebox(0,0)[l]{\scriptsize $Y_1$}}
+    \parameterinput{30.1}{32.2}{$x_1^{\mathrm{mix}}$}
+    \parameterinput{51.6}{32.2}{$x_1^{\mathrm{Gol}}$}
+    \parameterinput{77.6}{32.2}{$x_1^{\mathrm{elec}}$}
+    \parameterinput{99.1}{32.2}{$x_1^{\mathrm{cult}}$}
+
+    % Protocol p_2.
+    \put(0,27){\makebox(0,0)[l]{\scriptsize $p_2$}}
+    \put(6,27){\makebox(0,0)[l]{\scriptsize DNA parts}}
+    \flowarrow{21}{27}{4}
+    \sharedop{25}{24.3}{9}{Mix}
+    \flowarrow{35.2}{27}{5.3}
+    \assemblyop{40.5}{24.3}{21}{Gibson}
+    \flowarrow{62.7}{27}{4.3}
+    \sharedop{67}{24.3}{20}{Electroporation}
+    \flowarrow{88.2}{27}{3.8}
+    \sharedop{92}{24.3}{13}{Culture}
+    \flowarrow{106.2}{27}{3.8}
+    \sharedop{110}{24.3}{18}{Sequencing}
+    \flowarrow{129.2}{27}{3.8}
+    \put(134,27){\makebox(0,0)[l]{\scriptsize $Y_2$}}
+    \parameterinput{30.1}{20.2}{$x_2^{\mathrm{mix}}$}
+    \parameterinput{51.6}{20.2}{$x_2^{\mathrm{Gib}}$}
+    \parameterinput{77.6}{20.2}{$x_2^{\mathrm{elec}}$}
+    \parameterinput{99.1}{20.2}{$x_2^{\mathrm{cult}}$}
+
+    % Protocol p_3.
+    \put(0,15){\makebox(0,0)[l]{\scriptsize $p_3$}}
+    \put(6,15){\makebox(0,0)[l]{\scriptsize DNA parts}}
+    \flowarrow{21}{15}{4}
+    \sharedop{25}{12.3}{9}{Mix}
+    \flowarrow{35.2}{15}{5.3}
+    \assemblyop{40.5}{12.3}{21}{Yeast assembly}
+    \flowarrow{62.7}{15}{4.3}
+    \sharedop{67}{12.3}{20}{Electroporation}
+    \flowarrow{88.2}{15}{3.8}
+    \sharedop{92}{12.3}{13}{Culture}
+    \flowarrow{106.2}{15}{3.8}
+    \sharedop{110}{12.3}{18}{Sequencing}
+    \flowarrow{129.2}{15}{3.8}
+    \put(134,15){\makebox(0,0)[l]{\scriptsize $Y_3$}}
+    \parameterinput{30.1}{8.2}{$x_3^{\mathrm{mix}}$}
+    \parameterinput{51.6}{8.2}{$x_3^{\mathrm{Yeast}}$}
+    \parameterinput{77.6}{8.2}{$x_3^{\mathrm{elec}}$}
+    \parameterinput{99.1}{8.2}{$x_3^{\mathrm{cult}}$}
+
+    \put(69.75,0.5){\makebox(0,0){\scriptsize
+      \colorswatch{blue!65!black}{blue!8}: operation type reused across protocols
+      \hspace{5mm}
+      \colorswatch{orange!75!black}{orange!12}: alternative assembly operation
+      \hspace{5mm}
+      $Y_i$: terminal observation}}
+  \end{picture}
+  \endgroup
+  \caption{Automated DNA construction as a library of related protocols.
+  Blue boxes denote operation types reused across protocols, whereas orange
+  boxes denote distinct DNA assembly operation types that distinguish the
+  protocols in the library.  Horizontal arrows pass intermediate products
+  between operations; each product has the input type required by the
+  receiving operation.  Inputs $x_i^{\mathrm{mix}}$, $x_i^{\mathrm{elec}}$, and
+  $x_i^{\mathrm{cult}}$ set reagent amounts, voltage and pulse duration, and
+  culture medium, temperature, and duration.  The distinct inputs
+  $x_1^{\mathrm{Gol}}$, $x_2^{\mathrm{Gib}}$, and $x_3^{\mathrm{Yeast}}$ set
+  route-specific composition, temperature, and duration.  Together they form
+  $x_i\in\mathcal X_{p_i}$.  The noisy terminal response $Y_i$ is the only
+  observation; intermediate states remain latent.  Based on the automated
+  platform of \citet{Shih2015}.}
+  \label{fig:dna-assembly-protocols}
+\end{figure}

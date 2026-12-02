@@ -1,0 +1,78 @@
+\section{Numerical Experiments}
+\label{sec:experiments}
+
+Using 128 paired draws of synthetic objectives and observation noise, we tested whether
+composition improves optimization when present and whether tying shared
+operation maps transfers information across protocols.  Regret reduction is
+the within-pair difference (baseline minus proposed).  Its 95\% interval uses
+the 2.5th and 97.5th percentiles of 10,000 paired bootstrap resamples; positive
+values favor the proposed method, and an interval containing zero is called
+inconclusive.  No separate null-hypothesis test was used.
+Appendix~\ref{app:experiment-details} gives the complete settings and results.
+
+\subsection{Compositional Modeling}
+\label{subsec:experiments-composition}
+
+We first compared GPN-UCB, the single-protocol form of ProtocolUCB, with
+fixed-hyperparameter GP-UCB on four objective families defined on a
+one-dimensional 64-point grid at $T=20$.
+Three families compose sequences of three or five GP operation maps; the fourth was drawn
+from the single-GP control used by the baseline.  Appendix~\ref{app:composition-details}
+gives the priors, initial design, noise model, auxiliary baselines, and
+method-wise results.
+
+Figure~\ref{fig:experimental-summary}(a) shows regret reductions for all three
+compositional families, largest for the rough five-operation composition, but no
+conclusive difference on the single-GP control.  Thus, the evidence supports
+exploiting composition when it is present.
+
+\subsection{Optimization and Transfer Across Protocols}
+\label{subsec:experiments-transfer}
+
+We tested transfer on $\mathcal P_{\mathrm{syn}}:=
+\{p_{ij}=\mathsf C\circ\mathsf B_j\circ\mathsf A_i:i\in\{1,2\},
+j\in\{1,\ldots,8\}\}$.  The maps are first-stage, second-stage, and common
+terminal operations; the 16 protocols have 64 conditions each (1,024 pairs),
+and eight were initially unobserved.  Shared- and independent-map generators form the
+transfer and negative-control settings; trajectories were run to $T=40$.
+
+ProtocolUCB assigns one Bayesian model to each operation type and reuses it
+across all occurrences.  Independent GPN-UCB preserves composition but
+separates these models by protocol, thereby isolating the effect of sharing;
+independent GP-UCB and random search were additional baselines.
+Appendix~\ref{app:transfer-details} gives full specifications.
+
+Figure~\ref{fig:experimental-summary}(b) shows joint recommendation regret
+$s(t):=G^\star-G^\dagger(\widehat Z_t)$ for the pair $\widehat Z_t$ recommended
+after $t$ observations.
+Against independent GPN-UCB, the reductions at $t=24$ and $t=40$ are
+$0.0062\;[-0.0207,0.0311]$ and $0.0088\;[-0.0189,0.0390]$, respectively, and
+are inconclusive.  At $t=40$, the corresponding regrets are $0.0674$ and
+$0.0761$.  In panel (c), ProtocolUCB lowers mean protocol-wise simple regret
+from $0.3362$ to $0.2882$ at $t=24$, a reduction of
+$0.0480\;[0.0268,0.0700]$ (14.3\%), which grows to
+$0.0667\;[0.0453,0.0891]$ at $t=40$.  The negative control gives a
+sharing-specific reduction of $0.0377\;[0.0085,0.0680]$ at $t=24$.
+Appendix~Table~\ref{tab:transfer-paired-full} reports all comparisons.
+These results partially support our transfer hypothesis: valid sharing
+improves protocol-wise recommendations, while evidence that it accelerates
+identification of the globally best protocol--condition pair remains inconclusive.
+
+Turning to the unresolved cumulative-regret question, we also examined
+executed-query performance.  At $t=40$, ProtocolUCB has higher mean
+instantaneous regret than independent GPN-UCB ($0.543$ versus $0.460$); the
+paired regret reduction is $-0.084\;[-0.200,0.033]$ and is inconclusive.  In
+contrast, its average cumulative regret is lower ($R(40)/40=0.557$ versus
+$0.591$), with a reduction of $0.034\;[0.010,0.059]$.  These mixed
+finite-budget results neither establish nor rule out sublinear $R(T)$, whose
+order remains open (Appendix~\ref{app:executed-query-diagnostics}).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/experimental_summary.pdf}
+  \caption{Summary of numerical results: (a) composition at $T=20$, (b) joint
+  recommendation regret $s(t)$, and (c) mean protocol-wise regret $\bar s(t)$
+  through $t=40$ under shared maps.  Whiskers and bands are 95\% bootstrap
+  intervals over 128 paired draws; positive values in (a) favor GPN-UCB.}
+  \label{fig:experimental-summary}
+\end{figure}

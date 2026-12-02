@@ -1,0 +1,129 @@
+\section{Bayesian Optimization of Protocols with Terminal Observations}
+\label{sec:protocol-bo}
+
+We optimize over a finite library of experimental protocols, each represented
+by a typed computation graph of reusable operations.  An execution returns a
+noisy scalar response only at the terminal node; all intermediate outputs
+remain latent.  For example, Figure~\ref{fig:dna-assembly-protocols} illustrates
+a platform that constructs DNA by Golden Gate, Gibson, or yeast assembly while reusing
+liquid handling, electroporation, culture, and sequence validation across the
+library~\citep{Shih2015}.
+
+\input{figures/dna_assembly_protocols}
+
+\subsection{Problem Setting}
+\label{subsec:problem-setting}
+
+\paragraph{Protocols and terminal responses.}
+Given a finite protocol library, we sequentially select protocol--condition
+pairs.  Let $\mathcal M=\{M_1,\ldots,M_m\}$ be the operation types
+and $\mathcal P=\{p_1,\ldots,p_{N_{\mathcal P}}\}$ the library.  A protocol
+$p=(V_p,E_p,\tau_p,\iota_p,q_p)$ is a typed directed acyclic graph with nodes
+$V_p$, edges $E_p$, type map $\tau_p:V_p\to\mathcal M$, node-input maps
+$\iota_p=(\iota_{p,v})_{v\in V_p}$, and unique terminal node $q_p$.  The edges
+determine which parent outputs are available at each node, while
+$\iota_{p,v}$ combines those outputs with the relevant components of a
+controlled condition $x\in\mathcal X_p$ to form the input to operation $v$.
+Evaluating the nodes in topological order yields the scalar terminal objective
+$G^{\dagger}(p,x)$; we seek to recommend a pair that maximizes this objective.
+Each $\mathcal X_p$ is nonempty and compact.  Each operation type $M_j$ has a
+local input space $\mathcal Z_j$, state space $\mathcal S_j$, and true map
+$F_j^\dagger:\mathcal Z_j\to\mathcal S_j$, shared by every occurrence of that
+type across all protocols.  An execution reveals only a noisy measurement of
+$G^\dagger(p,x)$;
+operation states and maps remain latent.  Appendix~\ref{app:protocol-formalism}
+gives the full recursion.
+
+\paragraph{Sequential observations and objectives.}
+Equip the finite disjoint union
+$\mathbb X:=\bigsqcup_{p\in\mathcal P}\{p\}\times\mathcal X_p$ with its
+disjoint-union topology; it is compact.  For $z=(p,x)$, write
+$G^{\dagger}(z):=G^{\dagger}(p,x)$ and assume that $G^{\dagger}$ is continuous.
+Let $\mathcal D_0:=\{(Z_t,Y_t)\}_{t=1}^{N_0}$ be an optional initial design,
+$\mathcal H_{N_0}:=\sigma(\mathcal D_0)$, and
+$\mathcal H_t:=\sigma(\mathcal D_0,(Z_s,Y_s)_{s=N_0+1}^{t})$.  At
+$t=N_0+1,\ldots,T$, the policy selects an $\mathcal H_{t-1}$-measurable query
+$Z_t=(P_t,X_t)\in\mathbb X$ and observes
+$Y_t=G^{\dagger}(Z_t)+\varepsilon_t$; no operation node supplies a label.
+Assumption~\ref{ass:protocol-ucb-consistency} states the noise conditions used
+in our guarantee.  Compactness and continuity give
+$G^{\star}:=\max_{z\in\mathbb X}G^{\dagger}(z)$ and
+$\mathbb X^{\star}:=\operatorname*{arg\,max}_{z\in\mathbb X}G^{\dagger}(z)$.
+For the final recommendation $\widehat Z_T$, define
+\begin{equation}
+ r_t:=G^{\star}-G^{\dagger}(Z_t),\qquad
+ R(T):=\sum_{t=1}^{T}r_t,\qquad
+ s(T):=G^{\star}-G^{\dagger}(\widehat Z_T).
+ \label{eq:regret-definitions}
+\end{equation}
+Our primary objective is the recommendation regret $s(T)$; $R(T)$ evaluates
+the executed sequence.  We prove $s(T)\to0$, but do not bound $R(T)$.  A
+laboratory may also need one tuned condition for every protocol because the
+protocol to be run can be determined only downstream.  For condition
+recommendations $\widehat x_{p,t}$, let
+$G_p^\star:=\max_{x\in\mathcal X_p}G^\dagger(p,x)$ and
+$s_p(t):=G_p^\star-G^\dagger(p,\widehat x_{p,t})$.  Under equal downstream
+demand across protocols, the expected opportunity loss is the mean
+protocol-wise simple regret
+$\bar s(t):=N_{\mathcal P}^{-1}\sum_{p\in\mathcal P}s_p(t)$.
+
+\subsection{ProtocolUCB}
+\label{subsec:protocol-ucb}
+
+\paragraph{Shared Bayesian surrogate.}
+ProtocolUCB assigns one Bayesian module $g_{\theta_j}$ to each operation type
+$M_j$ and reuses $\theta_j$ at every occurrence.  Composing the modules along
+$p$, as in function-network BO~\citep{Astudillo2021}, gives
+$f_{\theta,p}:\mathcal X_p\to\mathbb R$, where
+$\theta=(\theta_1,\ldots,\theta_m)$.  Hence, one observation updates other
+protocols that use the same operation types.
+
+\paragraph{Posterior over terminal functions.}
+Let $\Pi_t^{\theta}:=\operatorname{Law}(\boldsymbol\theta\mid\mathcal H_t)$
+and $\mathcal T(\theta)(p,x):=f_{\theta,p}(x)$.  This posterior induces the
+terminal-function posterior $\Pi_t^G:=\mathcal T_\#\Pi_t^\theta$, the law of
+$G=\mathcal T(\boldsymbol\theta)$.  For any measurable collection $B$ of
+continuous terminal functions,
+$(\mathcal T_\#\Pi_t^\theta)(B):=\Pi_t^\theta(\mathcal T^{-1}(B))
+=\Pi_t^\theta\{\theta:\mathcal T(\theta)\in B\}$; Appendix~\ref{app:protocol-formalism}
+specifies the measurable spaces.  We use the moments
+\begin{equation}
+ \mu_t(z):=\mathbb E[G(z)\mid\mathcal H_t],\quad
+ K_t(z,z'):=\operatorname{Cov}(G(z),G(z')\mid\mathcal H_t),\quad
+ \sigma_t(z):=\sqrt{K_t(z,z)}.
+ \label{eq:terminal-posterior-moments}
+\end{equation}
+Although generally non-Gaussian, $\Pi_t^G$ couples protocols through shared
+modules.  Section~\ref{sec:theory} assumes this joint model is correct.
+
+\paragraph{Query and recommendation rules.}
+At round $t$, ProtocolUCB follows GP-UCB~\citep{Srinivas2010} and maximizes
+the upper confidence bound
+$\mu_{t-1}(z)+c_t\sigma_{t-1}(z)$ over $z\in\mathbb X$ to choose $Z_t$.
+Here $\sigma_{t-1}$ excludes observation noise, and our theorem requires
+$c_t\to\infty$.  After $T$ observations it returns
+$\widehat Z_T\in\operatorname*{arg\,max}_{z\in\mathbb X}\mu_T(z)$.
+For this library-wide objective, it also sets
+$\widehat x_{p,t}\in\operatorname*{arg\,max}_{x\in\mathcal X_p}\mu_t(p,x)$
+for every protocol $p$.  See Algorithm~\ref{alg:protocol-ucb}.
+
+\begin{algorithm}[H]
+  \caption{ProtocolUCB}
+  \label{alg:protocol-ucb}
+  \small
+  \begin{tabular}{@{}r@{\hspace{0.6em}}p{\dimexpr\linewidth-2.2em\relax}@{}}
+    & \textbf{Input:} shared module prior, initial data
+      $\mathcal D_0$, budget $T$, and $\{c_t\}_{t=N_0+1}^T$. \\[2pt]
+    1 & Condition the shared module prior on $\mathcal D_0$. \\
+    2 & \textbf{for} $t=N_0+1,\ldots,T$ \textbf{do} \\
+    3 & \quad Induce $\Pi_{t-1}^G=\mathcal T_\#\Pi_{t-1}^\theta$ and compute
+        $\mu_{t-1}$ and $\sigma_{t-1}$. \\
+    4 & \quad Select
+        $Z_t\in\operatorname*{arg\,max}_{z\in\mathbb X}
+        \{\mu_{t-1}(z)+c_t\sigma_{t-1}(z)\}$ and observe $Y_t$. \\
+    5 & \quad Update $\mathcal H_t$ and $\Pi_t^\theta$. \\
+    6 & \textbf{end for} \\[2pt]
+    & \textbf{Return:}
+      $\widehat Z_T\in\operatorname*{arg\,max}_{z\in\mathbb X}\mu_T(z)$.
+  \end{tabular}
+\end{algorithm}

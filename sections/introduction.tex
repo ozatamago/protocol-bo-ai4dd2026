@@ -1,0 +1,37 @@
+\section{Introduction}
+
+Automated laboratories combine robotic execution with sequential
+decision-making under limited budgets, enabling closed-loop experimentation
+in fields such as chemical engineering and protein synthesis
+\citep{Taylor2023,Rapp2024}.  Researchers routinely
+choose operating conditions as well as reagents, operation sequences, and
+workflows.  Thus, automating these choices requires
+optimization over a protocol library.
+
+Two features make this problem difficult.  First, destructive assays, including
+conventional single-cell RNA sequencing, may reveal only a noisy terminal
+response while intermediate states remain latent \citep{Chen2022}.  Second,
+related protocols reuse operations such as mixing, culture, and measurement.
+However, per-protocol models cannot share evidence, whereas a model that pools
+data across protocols ignores operation order and composition.  These limitations
+suggest that information should be transferred selectively through reused
+operations.
+
+Standard and multi-task BO use end-to-end or task-indexed objectives without
+representing operation reuse
+\citep{Shahriari2016,Srinivas2010,Swersky2013,Taylor2023}.  Bayesian
+optimization of function networks models a fixed network and uses intermediate
+outputs \citep{Astudillo2021}, but optimizes one protocol rather than a library
+under terminal-only feedback.
+
+We propose \emph{ProtocolUCB}: one Bayesian module represents each operation
+type, and all nodes of that type share its parameters.  Their
+composition induces a joint posterior over terminal functions, allowing one
+observation to update every protocol with relevant shared operations.  The
+method uses an upper confidence bound (UCB) to query protocol--condition pairs
+and the posterior mean to
+recommend one.  We prove that this recommendation approaches the set of global
+maximizers almost surely, together with convergence of all protocol-wise
+regrets and their mean.  Synthetic controls test compositional modeling and
+cross-protocol sharing separately; the latter helps when identically labeled
+operations share a common data-generating map.

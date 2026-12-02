@@ -1,0 +1,75 @@
+\section{Detailed Assumptions and Scope}
+\label{app:theory-assumptions}
+
+Let all random variables be defined on $(\Omega,\mathcal F,\mathbb P)$, fix a
+metric $d$ compatible with the compact disjoint-union topology on $\mathbb X$,
+and equip $C(\mathbb X)$ with the supremum norm.  The realized terminal
+objective $G^\dagger$ is the value of a random function
+$G:\Omega\to C(\mathbb X)$.
+
+\begin{assumption}[Terminal model, observations, and decisions]
+\label{ass:protocol-ucb-consistency}
+The following conditions hold.
+\begin{enumerate}
+  \item The map $G:\Omega\to C(\mathbb X)$ is measurable.  For some
+  $\alpha\in(0,1]$ and nonnegative random variable $L$,
+  \begin{align*}
+    |G(z)-G(z')|&\leq Ld(z,z')^\alpha
+    &&\text{for all }z,z'\in\mathbb X\text{ almost surely},\\
+    \mathbb E\|G\|_\infty^2&<\infty,
+    &\mathbb E L^2&<\infty.
+  \end{align*}
+  The terminal posterior is correctly specified:
+  $\Pi_t^G=\operatorname{Law}(G\mid\mathcal H_t)$ for $t\geq N_0$.
+
+  \item For some $\sigma_\varepsilon^2<\infty$, the noise is
+  conditionally unbiased and has uniformly bounded conditional variance:
+  \[
+    \mathbb E[\varepsilon_t\mid G,\mathcal H_{t-1},Z_t]=0,
+    \qquad
+    \operatorname{Var}(\varepsilon_t\mid G,\mathcal H_{t-1},Z_t)
+    \leq\sigma_\varepsilon^2.
+  \]
+
+  \item For errors $\eta_t\geq0$, the query satisfies
+  \begin{equation}
+    \mu_{t-1}(Z_t)+c_t\sigma_{t-1}(Z_t)
+    \geq \sup_{z\in\mathbb X}
+    \{\mu_{t-1}(z)+c_t\sigma_{t-1}(z)\}-\eta_t,
+    \label{eq:approximate-protocol-ucb-query}
+  \end{equation}
+  where
+  \begin{equation}
+    c_t\to\infty,\qquad \eta_t/c_t\to0.
+    \label{eq:protocol-ucb-exploration-condition}
+  \end{equation}
+
+  \item For errors $\gamma_T\geq0$, the recommendation satisfies
+  $\mu_T(\widehat Z_T)\geq\sup_{z\in\mathbb X}\mu_T(z)-\gamma_T$, where
+  $\gamma_T\to0$.
+\end{enumerate}
+The query conditions apply for $t>N_0$.  Exact maximization corresponds to
+$\eta_t=\gamma_T=0$.  The random H\"older condition permits scalar martingale
+convergence on a countable dense set to be upgraded to uniform convergence;
+on a finite search space it is automatic after enlarging $L$.
+\end{assumption}
+
+\subsection{Consequences and Scope}
+\label{subsec:theory-scope}
+
+Theorem~\ref{thm:protocol-ucb-consistency} is stated on the joint space
+$\mathbb X$, so it concerns both the protocol and its condition.  Its uniform
+limit also gives $s_p(T)\to0$ for every $p$, and finiteness of $\mathcal P$
+then gives convergence of both $\max_p s_p(T)$ and the mean protocol-wise
+simple regret $\bar s(T)$.  Extending the guarantee from one
+protocol to any finite library therefore requires no change to the proof.
+
+The guarantee assumes correct Bayesian specification: $G^\dagger$ is generated
+by the model used for $\Pi_t^G$, including its sharing structure.  It does not
+cover objectives
+outside the prior, incorrect sharing, bounded exploration coefficients,
+finite-sample rates, or sublinear cumulative regret $R(T)$.  It permits
+vanishing query and recommendation optimization errors but assumes exact
+posterior moments; approximate inference needs additional error control.  The
+claim concerns the final recommendation, not convergence of the exploratory
+query sequence.

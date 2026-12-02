@@ -1,0 +1,153 @@
+\section{Theoretical Analysis}
+\label{sec:theory}
+
+The posterior in Section~\ref{sec:protocol-bo} is induced by a nonlinear
+composition of shared modules and is generally non-Gaussian.  We therefore
+analyze ProtocolUCB directly through its posterior over terminal functions,
+rather than through the parameters of individual modules.  The result does
+not require a Gaussian posterior, an RKHS norm bound, or an information-gain
+estimate.  It establishes almost-sure consistency of the recommendation under
+a correctly specified Bayesian model.  Appendix~\ref{app:theory-details}
+provides the complete proof.
+
+\subsection{Assumptions and Main Result}
+\label{subsec:theory-main-result}
+
+Let all random variables be defined on a probability space
+$(\Omega,\mathcal F,\mathbb P)$.  Fix a metric $d$ compatible with the compact
+disjoint-union topology on $\mathbb X$.  We write $C(\mathbb X)$ for the space
+of continuous real functions on $\mathbb X$, equipped with the supremum norm
+$\|\cdot\|_\infty$.  In this section, the true terminal objective
+$G^\dagger$ is the realized value of a random function
+$G:\Omega\to C(\mathbb X)$.
+
+\begin{assumption}[Terminal model, observations, and decisions]
+\label{ass:protocol-ucb-consistency}
+The following conditions hold.
+\begin{enumerate}
+  \item The map $G:\Omega\to C(\mathbb X)$ is measurable.  For some
+  $\alpha\in(0,1]$ and a nonnegative random variable $L$,
+  \[
+    |G(z)-G(z')|\leq Ld(z,z')^\alpha
+    \quad\text{for all }z,z'\in\mathbb X\text{ almost surely},
+    \qquad
+    \mathbb E\|G\|_\infty^2<\infty
+    \quad\text{and}\quad
+    \mathbb E L^2<\infty.
+  \]
+  The terminal posterior is correctly specified:
+  \[
+    \Pi_t^G=\operatorname{Law}(G\mid\mathcal H_t),
+    \qquad t\geq N_0.
+  \]
+  Thus, $\mu_t$ and $K_t$ in \eqref{eq:terminal-posterior-moments} are the
+  conditional mean and covariance of $G$.
+
+  \item The observation noise is conditionally unbiased and has uniformly
+  bounded conditional variance: for some
+  $\sigma_\varepsilon^2<\infty$,
+  \[
+    \mathbb E[\varepsilon_t\mid G,\mathcal H_{t-1},Z_t]=0,
+    \qquad
+    \operatorname{Var}(\varepsilon_t\mid
+      G,\mathcal H_{t-1},Z_t)\leq\sigma_\varepsilon^2
+  \]
+  for every $t>N_0$.
+
+  \item For optimization errors $\eta_t\geq0$, the query satisfies
+  \begin{equation}
+    \mu_{t-1}(Z_t)+c_t\sigma_{t-1}(Z_t)
+    \geq
+    \sup_{z\in\mathbb X}
+    \{\mu_{t-1}(z)+c_t\sigma_{t-1}(z)\}-\eta_t,
+    \label{eq:approximate-protocol-ucb-query}
+  \end{equation}
+  where
+  \begin{equation}
+    c_t\longrightarrow\infty,
+    \qquad
+    \eta_t/c_t\longrightarrow0.
+    \label{eq:protocol-ucb-exploration-condition}
+  \end{equation}
+
+  \item For recommendation errors $\gamma_T\geq0$, the returned point satisfies
+  \[
+    \mu_T(\widehat Z_T)
+    \geq \sup_{z\in\mathbb X}\mu_T(z)-\gamma_T,
+    \qquad
+    \gamma_T\longrightarrow0.
+  \]
+\end{enumerate}
+The query conditions apply for $t>N_0$.  Exact maximization in
+Algorithm~\ref{alg:protocol-ucb} corresponds to
+$\eta_t=\gamma_T=0$.  The random H\"older condition supplies the uniform
+regularity needed to pass from scalar martingale convergence on a countable
+dense set to uniform convergence on $\mathbb X$; it is automatic on a finite
+search space after changing $L$ if necessary.
+\end{assumption}
+
+\begin{theorem}[Global consistency of ProtocolUCB recommendations]
+\label{thm:protocol-ucb-consistency}
+Under Assumption~\ref{ass:protocol-ucb-consistency},
+\begin{equation}
+  \|\sigma_T\|_\infty\longrightarrow0,
+  \qquad
+  \|\mu_T-G^\dagger\|_\infty\longrightarrow0
+  \quad\text{almost surely}.
+  \label{eq:protocol-ucb-uniform-convergence}
+\end{equation}
+Consequently,
+\[
+  s(T)=G^\star-G^\dagger(\widehat Z_T)\longrightarrow0
+  \quad\text{almost surely}.
+\]
+Moreover,
+\begin{equation}
+  \operatorname{dist}(\widehat Z_T,\mathbb X^\star)
+  \longrightarrow0
+  \quad\text{almost surely}.
+  \label{eq:protocol-ucb-optimizer-consistency}
+\end{equation}
+If $\mathbb X^\star=\{z^\star\}$, then
+$\widehat Z_T\to z^\star$ almost surely.
+\end{theorem}
+
+The theorem is stated on the joint space $\mathbb X$ and therefore concerns
+both the protocol and its controlled condition.  For example, if only one
+protocol contains a global maximizer,
+\eqref{eq:protocol-ucb-optimizer-consistency} implies that ProtocolUCB
+eventually recommends that protocol almost surely.
+
+\begin{remark}[Protocol-wise recommendations]
+The uniform convergence in
+\eqref{eq:protocol-ucb-uniform-convergence} gives $s_p(T)\to0$ almost surely
+for every $p$.  Because $\mathcal P$ is finite, it also gives
+$\max_{p\in\mathcal P}s_p(T)\to0$ and convergence of the mean protocol-wise
+simple regret $\bar s(T)$.  Extending the guarantee from one
+protocol to any finite protocol library therefore requires no change to the
+proof.
+\end{remark}
+
+\paragraph{Proof sketch.}
+Conditional first and second moments converge uniformly because their scalar
+martingales converge on a countable dense subset and the random H\"older bound
+makes the moment sequences equicontinuous.  The integrated posterior variance
+is then a supermartingale.  A one-step linear-prediction bound shows that its
+decrement controls uncertainty at the selected query.  The UCB inequality and
+$c_t\to\infty$ propagate this pointwise collapse to all of $\mathbb X$.
+Vanishing posterior covariance identifies the limiting posterior mean with
+$G^\dagger$, after which the recommendation claims follow from compactness.
+
+\begin{remark}[Scope of the guarantee]
+\label{rem:theory-scope}
+The guarantee assumes that the objective is generated by the Bayesian model
+used by ProtocolUCB.  Thus, the prior must correctly describe the joint
+terminal functions and how they are shared across protocols.  The result does
+not cover an arbitrary fixed objective outside the model, incorrect sharing, or
+exploration coefficients $c_t$ that remain bounded.  It allows query errors
+that are small relative to $c_t$ and recommendation errors that vanish, but
+assumes exact posterior moments.  Approximate Bayesian inference would require
+further error control.  We give neither a finite-sample rate nor a sublinear
+bound for $R(T)$.  The result concerns the recommendation after $T$
+observations; it does not claim that the exploratory queries converge.
+\end{remark}

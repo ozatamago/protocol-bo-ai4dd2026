@@ -1,0 +1,34 @@
+\section{Theoretical Analysis}
+\label{sec:theory}
+
+We analyze ProtocolUCB through its generally non-Gaussian posterior over
+terminal functions.  Appendix~\ref{app:theory-assumptions} states the detailed
+conditions and scope, and Appendix~\ref{app:theory-details} gives the complete
+proof.
+
+\begin{theorem}[Global consistency of ProtocolUCB recommendations]
+\label{thm:protocol-ucb-consistency}
+Under Assumption~\ref{ass:protocol-ucb-consistency},
+\begin{align}
+ \|\sigma_T\|_\infty\to0,\qquad
+ \|\mu_T-G^\dagger\|_\infty&\to0,
+ \label{eq:protocol-ucb-uniform-convergence}\\
+ s(T)\to0,\qquad
+ \operatorname{dist}(\widehat Z_T,\mathbb X^\star)&\to0
+ \quad\text{almost surely}.
+ \label{eq:protocol-ucb-optimizer-consistency}
+\end{align}
+If $\mathbb X^\star=\{z^\star\}$, then $\widehat Z_T\to z^\star$ almost
+surely.  For every protocol, its posterior-mean condition recommendation is
+also consistent; hence the maximum and mean protocol-wise simple regret across any
+finite protocol library vanish.
+\end{theorem}
+
+\paragraph{Proof sketch.}
+Conditional moments converge on a countable dense set, and the random H\"older
+bound upgrades this to uniform convergence.  Integrated posterior variance is
+a supermartingale; its decrement and the UCB rule with diverging exploration
+force uniform variance collapse.  The limiting mean equals $G^\dagger$, and
+compactness yields the recommendation claims.
+
+\FloatBarrier

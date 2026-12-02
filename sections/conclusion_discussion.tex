@@ -1,0 +1,18 @@
+\section{Conclusion and Discussion}
+
+ProtocolUCB extends Bayesian optimization to finite protocol libraries with
+reusable operations and noisy terminal feedback.  Under the stated assumptions,
+its global recommendation approaches the optimizer set, and its global and mean
+protocol-wise simple regrets vanish almost surely.  The result is asymptotic,
+assumes exact posterior moments, and provides no finite-sample rate.  Numerical
+experiments support the benefit of compositional modeling and partially support
+cross-protocol transfer: valid sharing improves protocol-wise
+recommendations, but its benefit for the global recommendation is inconclusive,
+perhaps because of finite-budget UCB exploration.  Future work will study
+$R(T)$, cost-aware expected improvement or knowledge gradient, and laboratory
+integration.  ProtocolUCB thereby builds a statistical bridge among protocols
+previously treated as separate experiments: a measurement from one can inform
+recommendations for others that reuse its operation types.  It thereby broadens
+experimental design from parameter optimization within a fixed procedure to
+workflow-level decision-making over a protocol library, enabling the laboratory
+to plan and execute alternative experimental routes within a single closed loop.

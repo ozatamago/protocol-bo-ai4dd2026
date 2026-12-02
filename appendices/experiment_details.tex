@@ -1,0 +1,424 @@
+\section{Numerical Experiment Details}
+\label{app:experiment-details}
+
+\subsection{Conventions shared by all experiments}
+\label{app:experiment-shared-settings}
+
+\paragraph{Candidate set and warped coordinate.}
+Every protocol is optimized on the same 64-point physical grid
+\[
+  x^{(k)}=-1+\frac{2(k-1)}{63},\qquad k=1,\ldots,64.
+\]
+The operation GPs act on a warped coordinate that allocates more resolution
+near $x=0$.  Let
+\[
+  \lambda_{\mathrm w}(x)=1+29\exp\!\left\{-\frac{x^2}{2(0.1)^2}\right\},
+  \qquad
+  \kappa=\frac{4}{\int_{-1}^{1}\lambda_{\mathrm w}(u)\,du},\qquad
+  w(x)=\int_{-1}^{x}\kappa\lambda_{\mathrm w}(u)\,du.
+\]
+Thus $w(1)-w(-1)=4$, and the local resolution at the center and edge of the
+physical domain differs by a factor of 30.
+
+\paragraph{Hyperparameter optimization.}
+Every five-start marginal-likelihood fit optimizes the logarithms of the
+radial-basis-function (RBF) amplitude and length scale with L-BFGS-B while
+keeping the noise variance fixed.  The five initial $(a,\ell)$ pairs are
+$(0.3,0.25)$, $(0.3,1.0)$, $(0.7,0.5)$, $(1.5,0.25)$, and $(1.5,1.0)$.
+
+\paragraph{Observation and acquisition models.}
+All reported observations equal the latent terminal response plus independent
+Gaussian noise with known standard deviation
+$\sigma_\varepsilon=0.10$.  With $n$ terminal observations available, every
+model-based optimizer uses $\sqrt{\log(n+2)}$ as the exploration coefficient
+for its next acquisition.  In these finite-budget experiments, every acquisition
+is restricted to candidates that have not been observed previously.
+Model-based methods maximize their acquisition functions exactly over this
+remaining set and recommend the posterior-mean maximizer over the full set;
+ties are resolved by the fixed candidate ordering.  Consequently, the
+experiments introduce no numerical acquisition or recommendation optimization
+error.  The without-replacement acquisition rule is specific to the
+experiments.  Algorithm~\ref{alg:protocol-ucb} and
+Theorem~\ref{thm:protocol-ucb-consistency} use the unrestricted search space
+and allow a previously queried point to be selected again; they do not analyze
+exhaustion of a finite candidate set.
+
+Random search also samples uniformly without replacement.  Because it has no
+posterior mean, its joint recommendation is the observed candidate with the
+largest noisy response.  Its recommendation within a protocol is defined in
+the same way; if that protocol has not been observed, the first point on its
+fixed grid, $x=-1$, is used.  These conventions make the random-search recommendation
+regrets well defined at every reported round.
+
+\paragraph{Pairing and uncertainty intervals.}
+Each family contains $N_{\mathrm{rep}}=128$ replicates of synthetic objectives.
+Within a replicate, all methods receive the same latent objective and a
+matched noise stream.  Objective generation, observation noise, and inference
+use separate random streams.  We take the 2.5th and 97.5th percentiles of
+10,000 nonparametric bootstrap replicates as the endpoints of each reported
+interval.  For method comparisons, we first compute the regret reduction
+(baseline minus proposed method) within each paired replicate and then
+resample those reductions.  Positive values favor ProtocolUCB or GPN-UCB.  We
+call a comparison inconclusive when its 95\% interval contains zero; no
+separate null-hypothesis test or $p$ value is used.  These intervals quantify
+Monte Carlo variation across the replicated objectives, noise streams, and
+stochastic inference, not uncertainty about a fixed physical experiment.  No
+multiplicity correction is applied.
+
+For the sharing-specific contrast, the shared-map and independent-map
+generator families contain different objective draws.  We therefore resample
+the paired method reductions independently within the two families and then
+subtract their bootstrap means.
+
+\paragraph{Random streams.}
+The replicate files store the random seeds.  For replicate index
+$i_{\mathrm{rep}}$, the objective seeds are $48{,}200{,}000+10i_{\mathrm{rep}}$
+(smooth depth three), $48{,}300{,}000+10i_{\mathrm{rep}}$ (smooth depth five),
+$49{,}200{,}000+10i_{\mathrm{rep}}$ (rough depth five),
+$49{,}100{,}000+10i_{\mathrm{rep}}$ (single-GP control),
+$51{,}600{,}000+10i_{\mathrm{rep}}$ (shared maps), and
+$51{,}700{,}000+10i_{\mathrm{rep}}$ (independent-map control).  The noise and
+inference seeds are the corresponding objective seed plus one and plus two;
+random search uses the inference seed plus seven.  Bootstrap generators use
+seed 1,400,000 for the composition comparisons, 1,500,000 for the original
+transfer comparisons, 1,540,000 for their 40-observation extension, and
+20,260,828 for the plotted curves.  Each computation uses 10,000 resamples.
+
+\subsection{Compositional-modeling experiment}
+\label{app:composition-details}
+
+\paragraph{Synthetic objectives and design.}
+This experiment separates the benefit of compositional modeling from transfer
+across protocols.  There is one protocol, four initial observations at
+$x\in\{-0.9048,-0.3016,0.3016,0.9048\}$, and a total budget $T=20$.
+Table~\ref{tab:composition-objective-families} defines the four objective families.
+Every operation uses an RBF kernel with marginal amplitude $a=0.70$.  A
+compositional objective is generated by drawing independent operation maps and
+composing them; its depth is the number of operation maps in the sequence.  The
+single-GP control is drawn directly from one RBF GP.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Families of synthetic objectives in the composition experiment.
+  Listed length scales act on the warped coordinate.}
+  \label{tab:composition-objective-families}
+  \begin{tabular}{@{}lcl@{}}
+    \toprule
+    Family & Depth & Operation length scales \\
+    \midrule
+    Smooth composition & 3 & $1.00,0.50,0.50$ \\
+    Smooth composition & 5 & $1.00,0.50,0.50,0.50,0.50$ \\
+    Rough composition  & 5 & $1.00,0.25,0.25,0.25,0.25$ \\
+    Single-GP control  & 1 & $0.50$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Learners.}
+GPN-UCB uses the generating depth and operation hyperparameters for the three
+compositional families.  For the single-GP control it deliberately uses the smooth
+depth-three compositional model, thereby testing the effect of imposing
+composition when it is absent.  Sequential
+Monte Carlo represents whitened inner-layer GP values with 262,144 particles
+in the reported comparison.  The final layer is Rao--Blackwellized: its
+conditional GP moments are evaluated analytically rather than represented by
+particles.  An update resamples when the effective sample size falls below
+65\% of the particle count
+and then applies 48 plain preconditioned Crank--Nicolson (pCN) rejuvenation
+steps with proposal scale
+$0.30\min\{1,\sqrt{4/n}\}$ after $n$ observations and kernel jitter $10^{-8}$.
+Runs with 4,096 and 32,768 particles form a sensitivity analysis.
+
+The fixed GP-UCB baseline models the terminal response directly with an exact
+RBF GP.  Its amplitude and length scale were fixed before the comparison to
+the medians of 1,000 offline marginal-likelihood fits, each using five
+fixed starts while holding the noise variance fixed.  The resulting
+$(a,\ell)$ pairs are $(0.534,0.483)$ for smooth depth three,
+$(0.487,0.531)$ for smooth depth five, $(0.583,0.0318)$ for rough depth five,
+and $(0.675,0.506)$ for the single-GP control.  The refit GP baseline repeats the
+same five-start likelihood optimization after every observation.  Random
+search follows the shared convention above without using a surrogate.
+
+\begin{table}[htbp]
+  \centering
+  \scriptsize
+  \caption{Mean simple regret at $T=20$ in the composition experiment.  Each
+  bracket gives a 95\% bootstrap interval over 128 paired replicates.}
+  \label{tab:composition-all-results}
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    Method & Smooth, depth 3 & Smooth, depth 5
+           & Rough, depth 5 & Single-GP control \\
+    \midrule
+    GPN-UCB, 4,096 particles
+      & $0.0188\,[0.0132,0.0252]$ & $0.0219\,[0.0164,0.0279]$
+      & $0.0580\,[0.0426,0.0749]$ & $0.0206\,[0.0119,0.0312]$ \\
+    GPN-UCB, 32,768 particles
+      & $0.0234\,[0.0143,0.0362]$ & $0.0231\,[0.0171,0.0297]$
+      & $0.0638\,[0.0457,0.0842]$ & $0.0138\,[0.0085,0.0197]$ \\
+    GPN-UCB, 262,144 particles
+      & $0.0182\,[0.0129,0.0243]$ & $0.0230\,[0.0166,0.0303]$
+      & $0.0668\,[0.0468,0.0892]$ & $0.0136\,[0.0083,0.0198]$ \\
+    Fixed exact GP-UCB
+      & $0.0353\,[0.0206,0.0558]$ & $0.0439\,[0.0315,0.0582]$
+      & $0.1350\,[0.0875,0.1932]$ & $0.0133\,[0.0082,0.0191]$ \\
+    Refit exact GP-UCB
+      & $0.1042\,[0.0695,0.1433]$ & $0.0729\,[0.0510,0.0990]$
+      & $0.1407\,[0.1019,0.1847]$ & $0.0792\,[0.0413,0.1262]$ \\
+    Random search
+      & $0.0889\,[0.0659,0.1149]$ & $0.0561\,[0.0383,0.0781]$
+      & $0.1331\,[0.0983,0.1701]$ & $0.1893\,[0.1471,0.2359]$ \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \scriptsize
+  \caption{Mean reductions in simple regret over paired replicates at $T=20$
+  for the reported GPN configuration (262,144 particles).  Each entry is the
+  named baseline minus GPN-UCB, so positive values favor GPN-UCB.}
+  \label{tab:composition-paired}
+  \begin{tabular}{@{}lcc@{}}
+    \toprule
+    Family & Fixed GP minus GPN & Refit GP minus GPN \\
+    \midrule
+    Smooth, depth 3 & $\phantom{-}0.0171\,[\phantom{-}0.0027,0.0381]$
+        & $\phantom{-}0.0860\,[\phantom{-}0.0529,0.1257]$ \\
+    Smooth, depth 5 & $\phantom{-}0.0208\,[\phantom{-}0.0102,0.0337]$
+        & $\phantom{-}0.0498\,[\phantom{-}0.0273,0.0761]$ \\
+    Rough, depth 5  & $\phantom{-}0.0682\,[\phantom{-}0.0209,0.1242]$
+        & $\phantom{-}0.0739\,[\phantom{-}0.0338,0.1183]$ \\
+    Single-GP control & $-0.0003\,[-0.0051,\phantom{-}0.0041]$
+        & $\phantom{-}0.0655\,[\phantom{-}0.0286,0.1117]$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The paired differences between the 4,096- and 262,144-particle GPNs are
+$-0.0006\,[-0.0047,0.0033]$ (smooth depth three),
+$0.0012\,[-0.0032,0.0067]$ (smooth depth five),
+$0.0088\,[-0.0089,0.0298]$ (rough depth five), and
+$-0.0070\,[-0.0166,-0.0001]$ (single-GP control).  These comparisons show no
+uniform gain from the larger particle budget over the tested range.
+\FloatBarrier
+
+\subsection{Cross-protocol transfer experiment}
+\label{app:transfer-details}
+
+\paragraph{Protocol library and synthetic generators.}
+There are 16 protocols
+$p_{ij}=\mathsf C\circ\mathsf B_j\circ\mathsf A_i$, where $i\in\{1,2\}$ and
+$j\in\{1,\ldots,8\}$.  Hence $\mathsf A_i$ appears in eight protocols,
+$\mathsf B_j$ in two, and the terminal operation type $\mathsf C$ in all 16.
+Each protocol has 64 candidates, so the joint search set contains 1,024 pairs.
+The shared-map generator follows the problem setting: one map is drawn for
+each operation type and reused at every occurrence.  As a misspecification
+control, the independent-map generator assigns separate maps across protocols
+even when they contain the same operation type.  Both generators use RBF
+amplitudes $a=0.70$, length scale $1.00$ for
+$\mathsf A_i$, and length scale $0.50$ for $\mathsf B_j$ and $\mathsf C$.
+
+The common initial design observes each protocol in
+$\{p_{ij}:i\in\{1,2\},\ j\in\{1,3,5,7\}\}$ once at
+$x=1/63\approx0.01587$, giving $N_0=8$ observations.  The remaining eight
+protocols begin with no direct observation.  The same trajectories continue
+to a total budget $T=40$; we report results after 16 and 32 adaptive
+observations, at $t=24$ and $t=40$, respectively.
+
+\paragraph{Learners and computation.}
+ProtocolUCB ties every occurrence of the same operation type.  Independent
+GPN-UCB retains the same three-layer compositional structure but assigns a
+separate Bayesian module to each combination of operation type and protocol.
+Independent GP-UCB fits a separate exact
+RBF GP directly to each terminal objective.  Its fixed hyperparameters were
+the medians of 1,000 offline five-start likelihood fits: $(a,\ell)=(0.521,0.490)$
+for the shared-map generator and $(0.523,0.466)$ for the independent-map
+control.  Random search follows the shared convention above over the 1,024
+pairs.
+
+Both GPN methods use 16,384 particles, an ESS resampling threshold of $0.65$,
+kernel jitter $10^{-8}$, and a Rao--Blackwellized final layer.  When the ESS
+falls below the threshold, the update resamples and applies 48 segment-blocked
+pCN steps, organized as six segments of eight steps.  The proposal scale
+starts at $0.30$, is adapted between segments toward acceptance $0.23$, and is
+clipped to $[0.002,0.50]$.
+
+Before the production comparison, a matched 64-replicate calibration check of
+ProtocolUCB found that none of 87,040 coverage tests indexed by candidate,
+round, and five nominal levels was rejected after a Benjamini--Hochberg
+correction.  The pooled
+probability integral transform lay within its reference band, and median pCN
+acceptance was $0.533$.  The comparison runs also retained their pCN acceptance
+values.  A separate matched check of the 40-observation extension used 32
+replicates.  None of its 168,960 coverage tests was rejected after the same
+correction, its pooled probability integral transform at $t=40$ lay within the
+reference band, and it produced no nonfinite values or numerical flags.
+
+\paragraph{Results at $t=24$.}
+Raw regrets and paired reductions are reported separately because the latter
+preserve the within-replicate dependence used for method comparisons.
+
+\begin{table}[htbp]
+  \centering
+  \scriptsize
+  \caption{Recommendation regret at $t=24$.  The first two result columns use
+  the shared-map generator; the final column uses the independent-map control.
+  Brackets are 95\% bootstrap intervals.}
+  \label{tab:transfer-joint-means}
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    Method & Joint, shared & Mean protocol-wise, shared & Joint, independent control \\
+    \midrule
+    ProtocolUCB
+      & $0.0980\,[0.0705,0.1289]$ & $0.2882\,[0.2616,0.3165]$
+      & $0.2824\,[0.2294,0.3391]$ \\
+    Independent GPN-UCB
+      & $0.1042\,[0.0732,0.1396]$ & $0.3362\,[0.3052,0.3674]$
+      & $0.2200\,[0.1781,0.2636]$ \\
+    Independent GP-UCB
+      & $0.1428\,[0.1015,0.1896]$ & $0.3530\,[0.3221,0.3853]$
+      & $0.3129\,[0.2593,0.3701]$ \\
+    Random search
+      & $0.1355\,[0.1027,0.1730]$ & $0.3520\,[0.3226,0.3826]$
+      & $0.2795\,[0.2361,0.3255]$ \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \scriptsize
+  \caption{Paired regret reductions at $t=24$, defined as the named baseline
+  minus ProtocolUCB.  Positive values favor ProtocolUCB.}
+  \label{tab:transfer-paired-full}
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{@{}llcc@{}}
+    \toprule
+    Generator & Baseline & Joint reduction & Mean protocol-wise reduction \\
+    \midrule
+    Shared maps & Independent GPN-UCB
+      & $\phantom{-}0.0062\,[-0.0207,0.0311]$
+      & $\phantom{-}0.0480\,[\phantom{-}0.0268,0.0700]$ \\
+    Shared maps & Independent GP-UCB
+      & $\phantom{-}0.0448\,[\phantom{-}0.0041,0.0898]$
+      & $\phantom{-}0.0648\,[\phantom{-}0.0433,0.0868]$ \\
+    Independent-map control & Independent GPN-UCB
+      & $-0.0624\,[-0.1111,-0.0173]$
+      & $\phantom{-}0.0103\,[-0.0104,0.0305]$ \\
+    Independent-map control & Independent GP-UCB
+      & $\phantom{-}0.0306\,[-0.0113,0.0740]$
+      & $\phantom{-}0.0193\,[-0.0005,0.0395]$ \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+\FloatBarrier
+
+Against independent GPN-UCB, the difference between the mean protocol-wise
+reductions under the shared-map generator and the independent-map control is
+$0.0377\,[0.0085,0.0680]$.  This sharing-specific reduction directly checks
+whether the advantage depends on true map sharing.
+
+\paragraph{Results at $t=40$.}
+The same paired trajectories provide the longer-horizon results below.
+
+\begin{table}[htbp]
+  \centering
+  \scriptsize
+  \caption{Results at $t=40$ under the shared-map generator.  Brackets in the
+  mean columns are 95\% bootstrap intervals; the final columns give paired
+  regret reductions (baseline minus ProtocolUCB).}
+  \label{tab:transfer-t40-results}
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    Method & Joint & Mean protocol-wise & Joint reduction & Mean protocol-wise reduction \\
+    \midrule
+    ProtocolUCB & $0.0674\,[0.0476,0.0903]$
+      & $0.2313\,[0.2071,0.2566]$ & --- & --- \\
+    Independent GPN-UCB & $0.0761\,[0.0507,0.1063]$
+      & $0.2980\,[0.2681,0.3284]$
+      & $\phantom{-}0.0088\,[-0.0189,0.0390]$
+      & $\phantom{-}0.0667\,[\phantom{-}0.0453,0.0891]$ \\
+    Independent GP-UCB & $0.1101\,[0.0771,0.1483]$
+      & $0.3104\,[0.2811,0.3407]$
+      & $\phantom{-}0.0427\,[\phantom{-}0.0109,0.0781]$
+      & $\phantom{-}0.0791\,[\phantom{-}0.0570,0.1017]$ \\
+    Random search & $0.1040\,[0.0769,0.1352]$
+      & $0.2748\,[0.2511,0.2989]$
+      & $\phantom{-}0.0366\,[\phantom{-}0.0123,0.0648]$
+      & $\phantom{-}0.0434\,[\phantom{-}0.0237,0.0643]$ \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\FloatBarrier
+
+\paragraph{Executed-query diagnostics.}
+\label{app:executed-query-diagnostics}
+Recommendation regret $s(t)$ evaluates the posterior-mean recommendation,
+whereas $r_t$ evaluates the protocol--condition pair actually executed at
+round $t$.  Figure~\ref{fig:m10-execution-regret} reports both $r_t$ and the
+average cumulative regret $R(t)/t$ through $t=40$; Table~\ref{tab:m10-execution-regret}
+gives their values at that round.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\linewidth]{figures/m10_execution_regret.pdf}
+  \caption{Executed-query performance under the shared-map generator:
+  (a) instantaneous regret
+  $r_t$ and (b) average cumulative regret $R(t)/t$.  Curves are means and bands
+  are pointwise 95\% bootstrap intervals over 128 paired draws.}
+  \label{fig:m10-execution-regret}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Executed-query performance at $t=40$ under the shared-map
+  generator, with 95\% bootstrap intervals.}
+  \label{tab:m10-execution-regret}
+  \begin{tabular}{@{}lcc@{}}
+    \toprule
+    Method & $r_{40}$ & $R(40)/40$ \\
+    \midrule
+    ProtocolUCB
+      & $0.543\,[0.441,0.650]$ & $0.557\,[0.514,0.602]$ \\
+    Independent GPN-UCB
+      & $0.460\,[0.379,0.545]$ & $0.591\,[0.542,0.642]$ \\
+    Independent GP-UCB
+      & $0.556\,[0.465,0.654]$ & $0.550\,[0.495,0.606]$ \\
+    Random search
+      & $0.807\,[0.698,0.919]$ & $0.798\,[0.726,0.869]$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Using baseline minus ProtocolUCB, the paired reductions relative to independent
+GPN-UCB are
+\[
+  -0.0836\,[-0.200,0.033]\ \text{for }r_{40},
+  \qquad
+  0.0339\,[0.010,0.059]\ \text{for }R(40)/40.
+\]
+Thus, the appendix reports both the intervals for individual methods shown in
+the figure and the paired intervals used for the comparisons in the main text.
+\FloatBarrier
+
+\paragraph{Interpretive boundary.}
+The compositional objectives are sampled from the GPN prior, and the
+shared-map objectives are sampled from the model used by ProtocolUCB.  The
+experiments therefore test behavior under matched synthetic structure and a
+control generator that deliberately violates ProtocolUCB's sharing assumption.
+They do not establish robustness to all forms of model mismatch or performance on a physical
+laboratory system.  All experiments use one fixed 64-point, one-dimensional
+grid, known observation noise, and fixed GPN hyperparameters.  The composition
+runs computed but did not retain pCN acceptance traces.  A separate
+64-replicate check using the smooth depth-five hyperparameters found no
+coverage tests rejected after a Benjamini--Hochberg correction, but no such
+check used the rough depth-five hyperparameters.  The composition results
+therefore support the reported comparison of decision performance under these
+settings but do not certify calibration of every fitted posterior.
