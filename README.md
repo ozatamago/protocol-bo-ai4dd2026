@@ -203,7 +203,14 @@ loaders reject them with an error (or need an explicit choice), because the mode
   (`branch_arms`, `loop_iterations`, `repeat`), and each fixed choice is then a separate protocol.
 - **Only one measured output per protocol is optimised.** ProtocolUCB maximises a single scalar response. Optimising
   several measurements at once (multi-objective optimisation, or constraints on a second measurement) is not
-  supported; combine them into one score before using ProtocolUCB, or optimise them separately.
+  supported; combine them into one score before using ProtocolUCB, or optimise them separately. (Measurements of
+  intermediate operations can still be *used for learning*; see below.)
+
+**Intermediate measurements are supported for learning.** The paper observes only the final output, but when an
+intermediate result is also measured (e.g. the DNA concentration after assembly), give it to ProtocolUCB with
+`observe(protocol, conditions, y, node="assembly")` (or a `node` column in the CSV). It enters the likelihood as a
+noisy measurement of that operation's output (noise s.d. `intermediate_noise_std`, default `noise_std`) and informs
+the shared operation model in every protocol; the final output remains the quantity that is optimised.
 
 Other requirements, which the loaders handle where they can:
 

@@ -136,6 +136,9 @@ class CompiledLibrary:
     terminal_parent_index: tuple[np.ndarray, ...]  # per protocol, (n_p, n_parents): parent block point per candidate
     terminal_conditions: tuple[np.ndarray, ...]  # per protocol, (n_p, n_terminal_conditions)
     terminal_input_dim: int  # max over terminal types
+    # (protocol index, node id) -> (block, latent point of that block for every candidate), for hidden nodes
+    node_points: dict = field(default_factory=dict)
+    block_offsets: tuple[int, ...] = ()  # start of each block in the concatenated vector of block values
 
 
 class ProtocolLibrary:
@@ -170,6 +173,20 @@ class ProtocolLibrary:
 
     def protocol_index(self, name: str) -> int:
         return [p.name for p in self.protocols].index(name)
+
+    def hidden_point(self, protocol: str, condition: int | Mapping[str, float], node: str) -> int:
+        """Index, in the concatenated vector of hidden block values, of the value of ``node`` (a non-terminal node
+        of ``protocol``) at ``condition``."""
+        k = self.protocol_index(protocol)
+        p = self.protocols[k]
+        if node == p.output:
+            raise ValueError(f"{node!r} is the terminal node of {protocol!r}; observe it without node=")
+        key = (k, node)
+        if key not in self.compiled.node_points:
+            raise KeyError(f"protocol {protocol!r} has no non-terminal node {node!r}")
+        i = condition if isinstance(condition, (int, np.integer)) else p.index_of(condition)
+        block, points = self.compiled.node_points[key]
+        return int(self.compiled.block_offsets[block] + points[int(i)])
 
     def flat_index(self, protocol: str, condition: int | Mapping[str, float]) -> int:
         """Flat index of a (protocol, candidate) pair; ``condition`` is a candidate index or a dict of conditions."""
@@ -240,7 +257,8 @@ class ProtocolLibrary:
         blocks: list[Block] = []
         signature_to_block: dict[tuple, int] = {}
         terminal_parent_blocks, terminal_parent_index, terminal_conditions = [], [], []
-        for p in self.protocols:
+        all_node_points = {}
+        for pk, p in enumerate(self.protocols):
             # node id -> (block, point index of that block for every candidate of p)
             node_points: dict[str, tuple[int, np.ndarray]] = {}
             for nid in _topological_order(p):
@@ -269,6 +287,7 @@ class ProtocolLibrary:
                     blocks.append(Block(ti, len(u_cond), parents, u_pidx, u_cond, static=(not parents) and earlier_static))
                     signature_to_block[key] = len(blocks) - 1
                 node_points[nid] = (signature_to_block[key], point_of_candidate)
+                all_node_points[(pk, nid)] = node_points[nid]
         blocks_of_type = {ti: tuple(b for b, blk in enumerate(blocks) if blk.type_index == ti) for ti in hidden}
         segment, start = {}, 0
         for ti in hidden:
@@ -291,6 +310,8 @@ class ProtocolLibrary:
             terminal_type=terminal_type.astype(np.int64),
             terminal_parent_blocks=tuple(terminal_parent_blocks),
             terminal_parent_index=tuple(terminal_parent_index),
+            node_points=all_node_points,
+            block_offsets=tuple(int(x) for x in np.cumsum([0] + [b.n_points for b in blocks])[:-1]),
             terminal_conditions=tuple(terminal_conditions),
             terminal_input_dim=max(type_input_dim[tindex[t]] for t in terminal_names),
         )

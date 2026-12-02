@@ -57,11 +57,13 @@ class ProtocolUCB:
 
     def __init__(self, library: ProtocolLibrary, *, noise_std: float = 0.1, n_particles: int = 4096,
                  pcn_steps: int = 48, pcn_segment_length: int = 8, ess_fraction: float = 0.65,
-                 initial_beta: float = 0.3, jitter: float = 1e-8, chunk_size: int | None = None, seed: int = 0):
+                 initial_beta: float = 0.3, jitter: float = 1e-8, chunk_size: int | None = None, seed: int = 0,
+                 intermediate_noise_std: float | None = None):
         if pcn_steps % pcn_segment_length:
             raise ValueError("pcn_steps must be a multiple of pcn_segment_length")
         self.library = library
-        self.net = GPNetwork(library.compiled, noise_std=noise_std, jitter=jitter)
+        self.net = GPNetwork(library.compiled, noise_std=noise_std, jitter=jitter,
+                             intermediate_noise_std=intermediate_noise_std)
         c = library.compiled
         self.exact = c.latent_dim == 0
         self.n_particles = 1 if self.exact else int(n_particles)
@@ -78,6 +80,8 @@ class ProtocolUCB:
         self.betas = np.full(len(self.blocks), float(initial_beta))
         self.obs_idx: list[int] = []
         self.obs_y: list[float] = []
+        self.int_idx: list[int] = []  # observed intermediate values (index into the hidden vector)
+        self.int_y: list[float] = []
         self.n_resample = 0
         self.last_acceptance: np.ndarray | None = None
         self._compiled: dict[tuple[str, int], object] = {}
@@ -87,21 +91,32 @@ class ProtocolUCB:
     def n_observations(self) -> int:
         return len(self.obs_idx)
 
-    def observe(self, protocol: str, condition: int | Mapping[str, float], y: float) -> None:
-        """Add the measured terminal output ``y`` of ``protocol`` at ``condition`` (candidate index or dict)."""
-        self.observe_many([(protocol, condition, y)])
+    def observe(self, protocol: str, condition: int | Mapping[str, float], y: float, node: str | None = None) -> None:
+        """Add the measured terminal output ``y`` of ``protocol`` at ``condition`` (candidate index or dict).
+
+        With ``node``, ``y`` is a measurement of that intermediate (non-terminal) operation's output instead, with
+        noise s.d. ``intermediate_noise_std`` (default ``noise_std``); it informs the shared operation models. Only
+        the terminal output is optimised.
+        """
+        self.observe_many([(protocol, condition, y, node)])
 
     def observe_many(self, data) -> None:
-        """Add several observations ``[(protocol, condition, y), ...]`` and update the posterior once."""
-        for protocol, condition, y in data:
-            self.obs_idx.append(self.library.flat_index(protocol, condition))
-            self.obs_y.append(float(y))
+        """Add several observations ``[(protocol, condition, y[, node]), ...]`` and update the posterior once."""
+        for item in data:
+            protocol, condition, y = item[:3]
+            node = item[3] if len(item) > 3 else None
+            if node is None or node == self.library.protocol(protocol).output:
+                self.obs_idx.append(self.library.flat_index(protocol, condition))
+                self.obs_y.append(float(y))
+            else:
+                self.int_idx.append(self.library.hidden_point(protocol, condition, node))
+                self.int_y.append(float(y))
         self._update()
 
     def posterior(self) -> tuple[np.ndarray, np.ndarray]:
         """Posterior mean and standard deviation of the noiseless terminal output at every flat candidate."""
-        idx, y, mask = self._padded()
-        mean_i, var_i = self._call("moments", idx.shape[0])(self.particles, idx, y, mask)
+        obs = self._padded()
+        mean_i, var_i = self._call("moments", obs)(self.particles, *obs)
         mean_i, var_i = np.asarray(mean_i), np.asarray(var_i)
         w = self._weights()
         mean = w @ mean_i
@@ -137,15 +152,15 @@ class ProtocolUCB:
     def _update(self) -> None:
         if self.exact:
             return
-        idx, y, mask = self._padded()
-        new_ll = np.asarray(self._call("loglik", idx.shape[0])(self.particles, idx, y, mask))
+        obs = self._padded()
+        new_ll = np.asarray(self._call("loglik", obs)(self.particles, *obs))
         self.logw = self.logw + new_ll - self.loglik
         self.loglik = new_ll
         w = self._weights()
         ess = 1.0 / np.sum(w**2)
         if ess < self.ess_fraction * self.n_particles:
             self._resample(w)
-            self._rejuvenate(idx, y, mask)
+            self._rejuvenate(obs)
 
     def _resample(self, w: np.ndarray) -> None:
         n = self.n_particles
@@ -156,13 +171,13 @@ class ProtocolUCB:
         self.logw = np.zeros(n)
         self.n_resample += 1
 
-    def _rejuvenate(self, idx, y, mask) -> None:
-        segment = self._call("segment", idx.shape[0])
+    def _rejuvenate(self, obs) -> None:
+        segment = self._call("segment", obs)
         acc_all = []
         ll = jnp.asarray(self.loglik)
         for _ in range(self.pcn_steps // self.segment_length):
             self.key, sub = jax.random.split(self.key)
-            self.particles, ll, acc = segment(self.particles, ll, sub, jnp.asarray(self.betas), idx, y, mask)
+            self.particles, ll, acc = segment(self.particles, ll, sub, jnp.asarray(self.betas), *obs)
             acc = np.asarray(acc)
             acc_all.append(acc)
             self.betas = np.clip(self.betas * np.exp(0.5 * (acc - TARGET_ACCEPTANCE)), BETA_MIN, BETA_MAX)
@@ -170,8 +185,8 @@ class ProtocolUCB:
         self.last_acceptance = np.mean(acc_all, axis=0)
 
     # ------------------------------------------------------------------ jitted kernels
-    def _call(self, name: str, n_pad: int):
-        key = (name, n_pad)
+    def _call(self, name: str, obs):
+        key = (name,) + tuple(a.shape[0] for a in obs)
         if key not in self._compiled:
             self._compiled[key] = getattr(self, f"_build_{name}")()
         return self._compiled[key]
@@ -198,7 +213,7 @@ class ProtocolUCB:
         loglik_all = self._chunked(self.net.loglik)
         blocks, P, length = self.blocks, self.n_particles, self.segment_length
 
-        def segment(X, ll, key, betas, idx, y, mask):
+        def segment(X, ll, key, betas, *obs):
             def sweep(carry, step_key):
                 X, ll = carry
                 accs = []
@@ -207,7 +222,7 @@ class ProtocolUCB:
                     beta = betas[k]
                     moved = jnp.sqrt(1.0 - beta**2) * X[:, a:b] + beta * jax.random.normal(k1, (P, b - a))
                     prop = X.at[:, a:b].set(moved)
-                    ll_prop = loglik_all(prop, idx, y, mask)
+                    ll_prop = loglik_all(prop, *obs)
                     accept = jnp.log(jax.random.uniform(k2, (P,))) < ll_prop - ll
                     X = jnp.where(accept[:, None], prop, X)
                     ll = jnp.where(accept, ll_prop, ll)
@@ -221,15 +236,15 @@ class ProtocolUCB:
 
     # ------------------------------------------------------------------ helpers
     def _padded(self):
-        n = len(self.obs_idx)
-        cap = 8
-        while cap < n:
-            cap *= 2
-        idx = np.zeros(cap, dtype=np.int64)
-        y = np.zeros(cap)
-        mask = np.zeros(cap, dtype=bool)
-        idx[:n], y[:n], mask[:n] = self.obs_idx, self.obs_y, True
-        return jnp.asarray(idx), jnp.asarray(y), jnp.asarray(mask)
+        def pad(ix, vals):
+            n, cap = len(ix), 8
+            while cap < n:
+                cap *= 2
+            idx, y, mask = np.zeros(cap, dtype=np.int64), np.zeros(cap), np.zeros(cap, dtype=bool)
+            idx[:n], y[:n], mask[:n] = ix, vals, True
+            return jnp.asarray(idx), jnp.asarray(y), jnp.asarray(mask)
+
+        return pad(self.obs_idx, self.obs_y) + pad(self.int_idx, self.int_y)
 
     def _weights(self) -> np.ndarray:
         lw = self.logw - np.max(self.logw)

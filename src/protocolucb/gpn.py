@@ -36,9 +36,11 @@ def _rbf_np(x1: np.ndarray, x2: np.ndarray, amplitude: float, lengthscales: np.n
 class GPNetwork:
     """Pure functions of one particle for a compiled library (vectorise them with ``jax.vmap``)."""
 
-    def __init__(self, compiled: CompiledLibrary, noise_std: float, jitter: float = 1e-8):
+    def __init__(self, compiled: CompiledLibrary, noise_std: float, jitter: float = 1e-8,
+                 intermediate_noise_std: float | None = None):
         self.c = compiled
         self.noise_variance = float(noise_std) ** 2
+        self.intermediate_variance = float(noise_std if intermediate_noise_std is None else intermediate_noise_std) ** 2
         self.jitter = float(jitter)
         c = compiled
         self.lengthscales = [t.lengthscales(c.type_input_dim[i]) for i, t in enumerate(c.types)]
@@ -111,10 +113,11 @@ class GPNetwork:
             values[b] = v
         return values
 
-    def terminal_inputs(self, xi: jnp.ndarray) -> jnp.ndarray:
+    def terminal_inputs(self, xi: jnp.ndarray, values=None) -> jnp.ndarray:
         """Input of the terminal operation at every flat candidate, ``(n_candidates, terminal_input_dim)``."""
         c = self.c
-        values = self.hidden_values(xi) if c.latent_dim else []
+        if values is None:
+            values = self.hidden_values(xi) if c.latent_dim else []
         rows = []
         for k, parents in enumerate(c.terminal_parent_blocks):
             pidx = c.terminal_parent_index[k]
@@ -147,15 +150,26 @@ class GPNetwork:
         k = amp[i1][:, None] * amp[i2][None, :] * jnp.exp(-0.5 * sq)
         return jnp.where(t[i1][:, None] == t[i2][None, :], k, 0.0)
 
-    def loglik(self, xi, obs_idx, y, mask):
-        """Log marginal likelihood of the observations given the hidden values (up to a constant)."""
-        z = self.terminal_inputs(xi)
+    def hidden_vector(self, values) -> jnp.ndarray:
+        """All hidden block values concatenated (indexed by ``ProtocolLibrary.hidden_point``)."""
+        return jnp.concatenate(values) if values else jnp.zeros(0)
+
+    def loglik(self, xi, obs_idx, y, mask, int_idx=None, int_y=None, int_mask=None):
+        """Log likelihood of the observations given the hidden values (up to a constant): the exact marginal
+        likelihood of the terminal observations, plus Gaussian terms for observed intermediate (hidden) values
+        (``int_*``: index into ``hidden_vector``, value, mask; noise variance ``intermediate_noise_std**2``)."""
+        values = self.hidden_values(xi) if self.c.latent_dim else []
+        z = self.terminal_inputs(xi, values)
         L, alpha = self._observation_factor(z, obs_idx, y, mask)
         ll = -0.5 * jnp.sum(alpha * alpha) - jnp.sum(jnp.log(jnp.diag(L)))
+        if int_idx is not None and self.c.latent_dim:
+            h = self.hidden_vector(values)[int_idx]
+            ll = ll - 0.5 * jnp.sum(jnp.where(int_mask, (int_y - h) ** 2, 0.0)) / self.intermediate_variance
         return jnp.where(jnp.isfinite(ll), ll, -jnp.inf)
 
-    def moments(self, xi, obs_idx, y, mask):
-        """Posterior mean and variance of the noiseless terminal output at every flat candidate, given xi."""
+    def moments(self, xi, obs_idx, y, mask, *unused):
+        """Posterior mean and variance of the noiseless terminal output at every flat candidate, given xi.
+        (Intermediate observations act through the particle weights only.)"""
         z = self.terminal_inputs(xi)
         L, alpha = self._observation_factor(z, obs_idx, y, mask)
         all_idx = jnp.arange(self.c.n_candidates)

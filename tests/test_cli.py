@@ -64,3 +64,12 @@ def test_doctor(files, capsys):
     assert main(["doctor"] + files) == 0
     out = capsys.readouterr().out
     assert "JAX backend" in out and "settings" in out
+
+
+def test_intermediate_measurement_in_csv(files, tmp_path, capsys):
+    obs = tmp_path / "results.csv"
+    obs.write_text("protocol,insert_vector_ratio,incubation_min,voltage_kv,node,value\n"
+                   "gibson,3,30,1.8,,0.42\n"
+                   "gibson,3,30,1.8,electroporation,0.10\n")
+    assert main(files + ["-o", str(obs), "--particles", "64", "--chunk-size", "64", "--json"]) == 0
+    assert "next" in json.loads(capsys.readouterr().out)

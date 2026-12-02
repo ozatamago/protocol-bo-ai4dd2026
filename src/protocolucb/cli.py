@@ -15,7 +15,8 @@
        output: CallBehaviorAction10
 
 3. Observations are rows of a CSV file: ``protocol``, one column per condition, and ``value`` (the measured
-   response). The posterior is recomputed from all rows with a fixed seed on every call, so the same file always
+   response); an optional ``node`` column marks a measurement of an intermediate operation (by node id) instead of
+   the final output, which also informs the shared operation models. The posterior is recomputed from all rows with a fixed seed on every call, so the same file always
    gives the same answer, on any computer.
 4. The settings (particles, chunk size, CPU threads) are chosen for this computer (``protocolucb doctor`` shows
    them; the policy is provisional); ``--particles`` and ``--chunk-size`` override them.
@@ -164,9 +165,10 @@ def _structure_protocolsio(pid: str, directory: str):
 
 
 # ------------------------------------------------------------------------------------------------- observations
-def read_observations(path: str, library) -> list[tuple[str, int, float]]:
-    """Rows ``protocol, <conditions...>, value`` -> (protocol, candidate index, value); rows without a value are
-    skipped (planned experiments)."""
+def read_observations(path: str, library) -> list[tuple[str, int, float, str | None]]:
+    """Rows ``protocol, <conditions...>, value[, node]`` -> (protocol, candidate index, value, node); rows without a
+    value are skipped (planned experiments). A non-empty ``node`` marks a measurement of that intermediate operation
+    instead of the final output."""
     p = pathlib.Path(path)
     if not p.exists():
         return []
@@ -185,7 +187,8 @@ def read_observations(path: str, library) -> list[tuple[str, int, float]]:
                 idx = int(row["index"])
             else:
                 idx = _match(pr, row, f"{path}:{i}")
-            out.append((name, idx, float(value)))
+            node = (row.get("node") or "").strip() or None
+            out.append((name, idx, float(value), node))
     return out
 
 
@@ -255,9 +258,10 @@ def cmd_suggest(args) -> int:
     s = choose_settings(library, n_observations=max(len(data), 8))
     particles = args.particles or s.n_particles
     chunk = args.chunk_size or min(s.chunk_size, particles)
-    opt = ProtocolUCB(library, noise_std=args.noise_std, n_particles=particles, chunk_size=chunk, seed=args.seed)
-    for name, idx, y in data:  # sequential updates, as in the paper
-        opt.observe(name, idx, y)
+    opt = ProtocolUCB(library, noise_std=args.noise_std, n_particles=particles, chunk_size=chunk, seed=args.seed,
+                      intermediate_noise_std=args.intermediate_noise_std)
+    for name, idx, y, node in data:  # sequential updates, as in the paper
+        opt.observe(name, idx, y, node=node)
     print(f"{len(library.protocols)} protocols, {library.n_candidates} protocol-condition pairs, "
           f"{len(data)} observations; {particles} particles", file=sys.stderr)
     nxt = opt.suggest(args.protocol or None)
@@ -292,6 +296,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--observations", "-o", help="CSV of observations: protocol, <conditions>, value")
     ap.add_argument("--conditions", "-c", help="YAML with one entry per protocol (default: <file>.conditions.yaml)")
     ap.add_argument("--noise-std", type=float, default=0.1, help="observation noise s.d. (default 0.1)")
+    ap.add_argument("--intermediate-noise-std", type=float, help="noise s.d. of intermediate measurements (default: --noise-std)")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--particles", type=int, help="override the number of particles")
     ap.add_argument("--chunk-size", type=int, help="override the chunk size")

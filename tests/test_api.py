@@ -161,3 +161,52 @@ def test_readme_example():
     exec(code, namespace)
     assert namespace["optimizer"].n_observations == 4
     assert namespace["best"].protocol in ("golden_gate", "gibson")
+
+
+# ---------------------------------------------------------------------------- intermediate observations
+def diamond_library():
+    sys.path.insert(0, str(ROOT / "validation"))
+    from branch_merge import library
+
+    return library()
+
+
+def test_hidden_point_addresses_the_node_value():
+    lib = diamond_library()
+    net = GPNetwork(lib.compiled, noise_std=0.1)
+    xi = np.random.default_rng(0).normal(size=lib.compiled.latent_dim)
+    values = net.hidden_values(jnp.asarray(xi))
+    h = np.asarray(net.hidden_vector(values))
+    c = lib.compiled
+    # Prep depends on x only: candidates with the same x (different t) share one value
+    p = lib.protocol("diamond")
+    same_x = [i for i in range(p.n_candidates) if p.candidates["x"][i] == p.candidates["x"][0]]
+    assert len({h[lib.hidden_point("diamond", i, "prep")] for i in same_x}) == 1
+    # the chain's Prep is the same block as the diamond's Prep (shared operation, same conditions)
+    assert lib.hidden_point("chain", 4, "prep") == lib.hidden_point("diamond", 4, "prep")
+    with pytest.raises(ValueError):
+        lib.hidden_point("diamond", 0, "measure")  # the terminal node is observed without node=
+
+
+def test_intermediate_observations_match_importance_sampling_and_inform():
+    lib = diamond_library()
+    net = GPNetwork(lib.compiled, noise_std=0.1)
+    rng = np.random.default_rng(3)
+    xi, truth = net.sample_prior(rng)
+    h = np.asarray(net.hidden_vector(net.hidden_values(jnp.asarray(xi))))
+    terminal = [("diamond", 1, truth[lib.flat_index("diamond", 1)] + 0.1 * rng.normal()),
+                ("chain", 7, truth[lib.flat_index("chain", 7)] + 0.1 * rng.normal())]
+    inter = [("diamond", i, h[lib.hidden_point("diamond", i, "heat")] + 0.1 * rng.normal(), "heat") for i in (4, 10)]
+    inter += [("diamond", 13, h[lib.hidden_point("diamond", 13, "wash")] + 0.1 * rng.normal(), "wash")]
+    opt = ProtocolUCB(lib, noise_std=0.1, n_particles=4096, seed=1)
+    for d in terminal + inter:
+        opt.observe(*d)
+    ref = ProtocolUCB(lib, noise_std=0.1, n_particles=2**17, chunk_size=4096, ess_fraction=0.0, seed=2)
+    ref.observe_many(terminal + inter)
+    assert 1.0 / np.sum(ref._weights() ** 2) > 300
+    (m, s), (rm, rs) = opt.posterior(), ref.posterior()
+    np.testing.assert_allclose(m, rm, atol=0.06)
+    np.testing.assert_allclose(s, rs, atol=0.06)
+    only_terminal = ProtocolUCB(lib, noise_std=0.1, n_particles=4096, seed=1)
+    only_terminal.observe_many(terminal)
+    assert s.mean() < only_terminal.posterior()[1].mean()  # intermediate data reduce the uncertainty
