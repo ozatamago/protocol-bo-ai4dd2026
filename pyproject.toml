@@ -1,0 +1,34 @@
+[project]
+name = "protocol-bo-ai4dd2026"
+version = "1.0.0"
+description = "Code, run records and reproduction of 'Bayesian Optimization of Protocols' (NeurIPS 2026 Workshop on AI for Drug Discovery)"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Yusuke Ozaki" }, { name = "Kazunari Kaizu" }, { name = "Koichi Takahashi" }]
+requires-python = ">=3.12,<3.13"
+# Exact versions with which the published run records were reproduced bit for bit (same as requirements.txt).
+dependencies = [
+    "numpy==2.5.0",
+    "scipy==1.18.0",
+    "matplotlib==3.11.0",
+    "pillow==12.2.0",
+    "jax==0.10.2",
+    "jaxlib==0.10.2",
+]
+
+[project.optional-dependencies]
+# GPU runs of GPN-UCB and ProtocolUCB (the paper's runs used CUDA 12 on Tesla V100)
+cuda = ["jax[cuda12]==0.10.2"]
+test = ["pytest>=8"]
+
+[project.urls]
+Paper = "https://openreview.net/forum?id=UWMCL1kx7y"
+Repository = "https://github.com/ozatamago/protocol-bo-ai4dd2026"
+
+# The experiment scripts are run in place from experiments/ (they import each other from that directory);
+# this file only declares the environment, so nothing is installed as a package.
+[tool.setuptools]
+py-modules = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -4,3 +4,5 @@ __pycache__/
 outputs/
 results/*/tutorial_*/
 results/*/verify_*/
+results/*/rerun_*/
+results/*/smoke_*/

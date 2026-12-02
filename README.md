@@ -1,5 +1,7 @@
 # Bayesian Optimization of Protocols
 
+[![reproduce](https://github.com/ozatamago/protocol-bo-ai4dd2026/actions/workflows/reproduce.yml/badge.svg)](https://github.com/ozatamago/protocol-bo-ai4dd2026/actions/workflows/reproduce.yml)
+
 This repository is the official code, run records and LaTeX source of the paper
 **Bayesian Optimization of Protocols**
 (Yusuke Ozaki, Kazunari Kaizu, Koichi Takahashi; NeurIPS 2026 Workshop on AI for Drug Discovery,
@@ -11,35 +13,51 @@ ProtocolUCB optimizes over a finite library of experimental protocols. Each prot
 reusable operations, and an execution returns a noisy scalar response only at the terminal node. ProtocolUCB assigns
 one Bayesian model (a Gaussian-process operation map) to each operation type, shares it across every protocol that
 uses the type, composes the maps along each graph, and applies an upper confidence bound over protocol-condition
-pairs. This repository reproduces every experimental number, table and figure of the paper from the published run
-records, and contains the code that produced those records.
+pairs.
+
+This repository contains the code that produced the paper's results, the run records it produced, and scripts that
+regenerate every experimental number, table and figure of the paper from those records. Re-runs with the released
+code reproduce the published records bit for bit ([Verification](#verification-of-the-code-against-the-run-records)).
 
 ## Contents
 
+- [Quick start](#quick-start)
 - [Repository structure](#repository-structure)
 - [Requirements](#requirements)
 - [Installation](#installation)
-- [Reproducing the paper's tables and figures](#reproducing-the-papers-tables-and-figures)
+- [Running the experiments](#running-the-experiments)
+- [Reproducing the results from the run records](#reproducing-the-results-from-the-run-records)
+- [Run records](#run-records)
 - [Results](#results)
-- [Re-running the experiments](#re-running-the-experiments)
 - [Verification of the code against the run records](#verification-of-the-code-against-the-run-records)
 - [Internal names](#internal-names)
+- [Contributing](#contributing)
 - [License](#license)
 - [Citation](#citation)
+
+## Quick start
+
+```bash
+git clone https://github.com/ozatamago/protocol-bo-ai4dd2026.git
+cd protocol-bo-ai4dd2026
+python3.12 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt pytest
+bash scripts/reproduce_paper.sh      # every number, table and figure of the paper from the run records (CPU, 30 s)
+pytest                               # the same, plus re-runs of the CPU arms compared with the records (CPU, 1 min)
+```
 
 ## Repository structure
 
 ```
-├── experiments/   code of the experiments and of the two aggregators (see experiments/README.md, PROVENANCE.md)
-├── results/       run records of Sections 4.1 and 4.2 (see results/README.md)
+├── experiments/   code of the experiments and of the two aggregators (experiments/README.md, PROVENANCE.md)
+├── results/       run records of Sections 4.1 and 4.2, and the logs of the verification (results/README.md)
 ├── analysis/      Figure 2, the executed-query figure, and every number of the paper, from the run records
-├── scripts/       reproduce_paper.sh, comparison with the published files, check of re-runs
+├── scripts/       reproduce_paper.sh, run_section41.sh, run_section42.sh, comparison and check tools
+├── tests/         regression tests (run by GitHub Actions on every push)
 ├── workflows/     the driver script of the Section 4.2 runs, as run on the authors' machine
 ├── paper/         LaTeX source of the camera-ready paper
 └── docs/          figures of this README
 ```
-
-The run records (about 55 MB) are in the repository; posterior particles and checkpoints are not.
 
 ## Requirements
 
@@ -47,30 +65,72 @@ The run records (about 55 MB) are in the repository; posterior particles and che
 |---|---|
 | OS | Linux (tested on Ubuntu 24.04) |
 | Python | 3.12 (the paper's runs and the verification used 3.12.9) |
-| Reproducing tables and figures from the run records | CPU only, about 30 seconds |
-| Re-running GP-UCB and random search | CPU only |
-| Re-running GPN-UCB and ProtocolUCB | NVIDIA GPU with CUDA 12 (JAX 0.10.2); the paper used Tesla V100 SXM2 16 GB |
-| Run time of the paper's runs (median per replicate, sum of the per-round times) | Section 4.1: GPN-UCB with 262,144 particles 47 s on two V100; Section 4.2: ProtocolUCB 20 min and independent GPN-UCB 2.7 min on one V100, independent GP-UCB 11 s |
+| Reproducing the results from the run records; tests | CPU only |
+| Running GP-UCB and random search | CPU only |
+| Running GPN-UCB and ProtocolUCB | NVIDIA GPU with CUDA 12 (JAX 0.10.2); the paper used Tesla V100 SXM2 16 GB |
 
 ## Installation
 
 ```bash
-git clone https://github.com/ozatamago/protocol-bo-ai4dd2026.git
-cd protocol-bo-ai4dd2026
 python3.12 -m venv .venv
 source .venv/bin/activate
 pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-`requirements.txt` pins the versions with which the run records were reproduced bit for bit. To re-run the GPU arms,
-additionally install the CUDA build of JAX:
+`requirements.txt` (and the same list in `pyproject.toml`) pins the versions with which the run records were
+reproduced bit for bit. To run the GPU arms, additionally install the CUDA build of JAX:
 
 ```bash
 pip install "jax[cuda12]==0.10.2"
 ```
 
-## Reproducing the paper's tables and figures
+## Running the experiments
+
+The two scripts below run every arm of an experiment with the settings of the paper (128 paired replicates), pool
+the arms, and aggregate them. The run names get the prefix `rerun_` (variable `PREFIX`), so the published records stay
+unchanged; set `WORKERS` to the number of GPUs (the paper used 8) and `REPS` to run fewer replicates.
+
+```bash
+WORKERS=8 bash scripts/run_section41.sh   # Section 4.1: GPN-UCB (3 particle counts), fixed and refit GP-UCB, random
+WORKERS=8 bash scripts/run_section42.sh   # Section 4.2: ProtocolUCB, independent GPN-UCB, independent GP-UCB, random
+```
+
+| Experiment | Arm (paper) | Device | Median time per replicate in the paper's runs |
+|---|---|---|---|
+| Section 4.1 | GPN-UCB, 4,096 / 262,144 particles | one / two V100 | 1.8 s / 47 s |
+| Section 4.1 | fixed GP-UCB | CPU | 0.4 s |
+| Section 4.2 | ProtocolUCB | one V100 | 20 min |
+| Section 4.2 | independent GPN-UCB | one V100 | 2.7 min |
+| Section 4.2 | independent GP-UCB | CPU | 11 s |
+
+The times are sums of the per-round times recorded in the run records. The GPN arms must run with the number of GPUs
+per worker of the paper (one, or two for 262,144 particles; the scripts do this) to reproduce the records bit for bit.
+
+**One replicate.** The scripts in `experiments/` take `--families`, `--arms`, `--replicates`, `--replicate-start` and
+`--run-name`; every other setting defaults to the paper's value (the full command lines are recorded in each
+`results/*/run_config.json`). For example, one replicate of independent GP-UCB and random search on the shared-map
+library of Section 4.2, on the CPU (about 10 seconds), compared with the published record:
+
+```bash
+cd experiments
+JAX_PLATFORMS=cpu python u15_compare.py --families PB-W16 --arms indep_single random --replicates 1 \
+    --workers 1 --gpus-per-worker 1 --run-name tutorial_m10e_cpu --total-observations 40 --particles 16384 \
+    --pcn-mode segment-blocked --pcn-steps 48 \
+    --fixed-hypers-json PB-W16=../results/u15_comparison/single_fixed_hypers_PB-W16.json
+for A in indep_single random; do
+  python ../scripts/check_rerun.py ../results/u15_comparison/m10e_cpu_arms/PB-W16/$A \
+      ../results/u15_comparison/tutorial_m10e_cpu/PB-W16/$A
+done
+```
+
+`check_rerun.py` prints `ALL_MATCH` when every result array equals the published one bit for bit. Arrays that the
+re-run writes in addition (see [Verification](#verification-of-the-code-against-the-run-records)) are reported as
+"extra arrays" and do not count as differences. The fixed GP-UCB hyperparameters were fitted by
+`experiments/u14_fit_single_gp_hypers.py` and `experiments/u15_fit_single_gp_hypers.py`; their outputs are the
+`results/*/single_fixed_hypers_*.json` files.
+
+## Reproducing the results from the run records
 
 ```bash
 bash scripts/reproduce_paper.sh
@@ -100,9 +160,16 @@ Outputs go to `outputs/aggregate/` and `outputs/figures/`.
 The paper computed the last row outside the two aggregators, and the random stream of those bootstrap intervals was
 not recorded. `analysis/paper_numbers.py` therefore requires their point estimates to agree exactly and recomputes
 their 95% intervals with a recorded seed; each bound agrees with the paper within 0.0025. All other numbers agree
-exactly to the printed digits.
+exactly to the printed digits. Figure 1 (the DNA-assembly protocol library) is a diagram, drawn in
+`paper/figures/dna_assembly_protocols.tex`.
 
-Figure 1 (the DNA-assembly protocol library) is a diagram and is drawn in `paper/figures/dna_assembly_protocols.tex`.
+## Run records
+
+The run records of the paper (about 55 MB) are in `results/`; [results/README.md](results/README.md) describes every
+directory and array. They take the place of pretrained models: each `rep_NNNN.npz` holds one replicate of one arm
+(objective draw, executed queries, recommendations and regrets at each checkpoint, posterior-mean snapshots), and
+each `run_config.json` holds the command line, the machine and the seeds. Posterior particles and checkpoints are not
+included.
 
 ## Results
 
@@ -113,10 +180,10 @@ on three compositional objective families and the single-GP control. (b) Joint r
 (c) mean protocol-wise simple regret through t = 40 on the 16-protocol library with shared operation maps. Whiskers
 and bands are 95% bootstrap intervals over 128 paired draws. Command: `python analysis/plot_experimental_summary.py`.
 
-**Section 4.2, shared maps** (mean simple regret over 128 paired draws, 95% bootstrap interval; from
-tab:transfer-t40-results):
+**Section 4.2, shared maps** (mean simple regret over 128 paired draws, 95% bootstrap interval; tab:transfer-t40-results).
+Command: `bash scripts/reproduce_paper.sh` (rows "tab:transfer-t40-results").
 
-| Method | Joint regret, t = 40 | Mean protocol-wise regret, t = 40 | Protocol-wise reduction vs. ProtocolUCB |
+| Method | Joint regret, t = 40 | Mean protocol-wise regret, t = 40 | Protocol-wise reduction by ProtocolUCB |
 |---|---|---|---|
 | ProtocolUCB | **0.0674** [0.0476, 0.0903] | **0.2313** [0.2071, 0.2566] | — |
 | Independent GPN-UCB | 0.0761 [0.0507, 0.1063] | 0.2980 [0.2681, 0.3284] | 0.0667 [0.0453, 0.0891] |
@@ -126,60 +193,22 @@ tab:transfer-t40-results):
 Sharing lowers the mean protocol-wise regret by 22% relative to independent GPN-UCB at t = 40; the difference in joint
 regret is inconclusive.
 
-## Re-running the experiments
+**Section 4.1** (mean simple regret at T = 20; tab:composition-all-results). Command: `bash scripts/reproduce_paper.sh`.
 
-All commands run in `experiments/`. Each run writes `results/<experiment>/<run name>/<family>/<arm>/rep_NNNN.npz` and
-a `run_config.json`; `scripts/check_rerun.py <published arm dir> <re-run arm dir>` compares a re-run with the
-published records array by array.
-
-**1. A short check on the CPU (about 10 seconds).** One replicate of independent GP-UCB and random search on the
-shared-map library of Section 4.2:
-
-```bash
-cd experiments
-JAX_PLATFORMS=cpu python u15_compare.py --families PB-W16 --arms indep_single random --replicates 1 \
-    --workers 1 --gpus-per-worker 1 --run-name tutorial_m10e_cpu --total-observations 40 --particles 16384 \
-    --pcn-mode segment-blocked --pcn-steps 48 \
-    --fixed-hypers-json PB-W16=../results/u15_comparison/single_fixed_hypers_PB-W16.json
-for A in indep_single random; do
-  python ../scripts/check_rerun.py ../results/u15_comparison/m10e_cpu_arms/PB-W16/$A \
-      ../results/u15_comparison/tutorial_m10e_cpu/PB-W16/$A
-done
-```
-
-`check_rerun.py` prints `ALL_MATCH`: every result array equals the published one bit for bit. The re-run also writes
-a few arrays that the published records do not contain (see [Verification](#verification-of-the-code-against-the-run-records));
-they are reported as "extra arrays" and do not count as differences.
-
-**2. The full runs.** The command lines of the paper's runs are recorded in each `run_config.json` (`cli_args`) and,
-for Section 4.2, in `workflows/m10e_run_all.sh` (determinism check, CPU arms, independent GPN-UCB, ProtocolUCB,
-aggregation). The paper used 8 workers with one V100 each (`--workers 8 --gpus-per-worker 1`); Section 4.1 used
-`--gpus-per-worker 2` for 262,144 particles. Examples:
-
-```bash
-# Section 4.1, family TA3 (smooth, depth 3): GPN-UCB with 262,144 particles (two GPUs), and the CPU baselines
-python u14_compare.py --families TA3 --arms gpn_p262144 --replicates 128 --workers 1 --gpus-per-worker 2 \
-    --run-name m5_gpn_p262144 --total-observations 20
-python u14_compare.py --families TA3 --arms single_fixed single_mle random --replicates 128 --workers 1 \
-    --gpus-per-worker 1 --run-name m5_cpu_arms --total-observations 20 \
-    --fixed-hypers-json TA3=../results/u14_comparison/single_fixed_hypers_TA3.json
-# Section 4.2: ProtocolUCB on both generators (one GPU)
-python u15_compare.py --families PB-W16 PB-WIND16 --arms shared_gpn --replicates 128 --workers 1 \
-    --gpus-per-worker 1 --run-name m10e_shared_gpn --total-observations 40 --particles 16384 \
-    --pcn-mode segment-blocked --pcn-steps 48
-```
-
-Use a new `--run-name` to keep the published records unchanged. The fixed GP-UCB hyperparameters were fitted by
-`u14_fit_single_gp_hypers.py` and `u15_fit_single_gp_hypers.py`; their outputs are the `single_fixed_hypers_*.json`
-files in `results/`.
+| Method | Smooth, depth 3 | Smooth, depth 5 | Rough, depth 5 | Single-GP control |
+|---|---|---|---|---|
+| GPN-UCB, 262,144 particles | **0.0182** [0.0129, 0.0243] | **0.0230** [0.0166, 0.0303] | **0.0668** [0.0468, 0.0892] | 0.0136 [0.0083, 0.0198] |
+| Fixed exact GP-UCB | 0.0353 [0.0206, 0.0558] | 0.0439 [0.0315, 0.0582] | 0.1350 [0.0875, 0.1932] | **0.0133** [0.0082, 0.0191] |
+| Refit exact GP-UCB | 0.1042 [0.0695, 0.1433] | 0.0729 [0.0510, 0.0990] | 0.1407 [0.1019, 0.1847] | 0.0792 [0.0413, 0.1262] |
+| Random search | 0.0889 [0.0659, 0.1149] | 0.0561 [0.0383, 0.0781] | 0.1331 [0.0983, 0.1701] | 0.1893 [0.1471, 0.2359] |
 
 ## Verification of the code against the run records
 
 The run records were produced on 2026-08-19 (Section 4.1) and 2026-08-23 (Section 4.2) on the authors' machine
 (8x Tesla V100 SXM2). The code of Section 4.2 was later extended for other experiments, and no copy taken exactly on
 2026-08-23 survives; `experiments/` contains the earliest surviving copies, listed with their dates and md5 in
-[experiments/PROVENANCE.md](experiments/PROVENANCE.md). On 2026-12-02 we re-ran replicates with this code on the
-same kind of GPU and compared every result array with the published records:
+[experiments/PROVENANCE.md](experiments/PROVENANCE.md). On 2026-12-02 we re-ran replicates with this code and
+compared every result array with the published records:
 
 | Experiment | Arm | Families | Replicates re-run | GPU | Result |
 |---|---|---|---|---|---|
@@ -189,19 +218,18 @@ same kind of GPU and compared every result array with the published records:
 | Section 4.2 | `indep_single`, `random` | PB-W16, PB-WIND16 | 0, 1 | (CPU) | identical |
 | Section 4.2 | `indep_gpn` | PB-W16, PB-WIND16 | 0 | V100 | identical |
 | Section 4.2 | `shared_gpn` (ProtocolUCB) | PB-W16 (0, 1), PB-WIND16 (0) | 0, 1 | V100 | identical |
-| Section 4.2 | `shared_gpn` (ProtocolUCB) | PB-WIND16 (0), PB-W16 (1) | 0, 1 | H100 NVL | identical queries, recommendations and regrets; posterior means differ by at most 2.2e-16 |
+| Section 4.2 | `shared_gpn` (ProtocolUCB), `indep_gpn` | PB-W16, PB-WIND16 | 0, 1 | H100 NVL | identical queries, recommendations and regrets; posterior means differ by at most 4.4e-16 |
 
 "Identical" means that every result array of the published record (objective, queried points, recommendations,
-regrets, posterior-mean snapshots, pCN statistics) is equal bit for bit; only the wall-clock times differ. The GPN
-arms must be re-run with the number of GPUs per worker used by the paper (`--gpus-per-worker`, recorded in
-`run_config.json`): the particles are split across the GPUs, and a re-run of `gpn_p4096` on two GPUs instead of one
-gave different results (`results/verification/verify_u14gpn_small_2gpus_1654.out`). On an H100 instead of the V100,
-ProtocolUCB made the same decisions, but its posterior means differed in the last bit.
-
-The later copies of the Section 4.2 code write a few additional arrays (`adaptive_*`, `ess_by_round`,
-`target_*`) and configuration keys with default values (`adaptive_checkpoint_offsets: []`, `grid_indices: [32]`,
-`warmup_batch_size: 1`) that do not change the computation; all arrays of the published records are reproduced
-bit for bit. The logs and the comparison of each re-run are in `results/verification/`.
+regrets, posterior-mean snapshots, pCN statistics) is equal bit for bit; only the wall-clock times differ. The later
+copies of the Section 4.2 code write a few additional arrays (`adaptive_*`, `ess_by_round`, `target_*`) and
+configuration keys with default values (`adaptive_checkpoint_offsets: []`, `grid_indices: [32]`,
+`warmup_batch_size: 1`) that do not change the computation. A re-run of `gpn_p4096` on two GPUs instead of one gave
+different results (`results/verification/verify_u14gpn_small_2gpus_1654.out`): the particles are split across the
+GPUs. On an H100 instead of the V100, ProtocolUCB and independent GPN-UCB made the same decisions, but their posterior means differed in the
+last bit. `scripts/run_section41.sh` (with `GPN_ARMS="gpn_p4096 gpn_p32768"`, one GPU) and `scripts/run_section42.sh` were
+also run end to end with one replicate (`REPS=1`); their records agree with the published ones as in the table. The
+logs and the comparison of each re-run are in `results/verification/`.
 
 ## Internal names
 
@@ -220,7 +248,14 @@ The file and directory names of the code and the run records keep the names used
 | `rep_NNNN` | paired replicate NNNN (same objective draw, noise and initial design for every arm) |
 
 Comments in the code refer to design notes (`U13_...md`, `U15_PROTOCOL_BANDITS_PLAN.md`) that are not part of this
-repository. The driver script in `workflows/` records absolute paths of the authors' machine.
+repository. The driver script in `workflows/` and the logs record absolute paths of the authors' machines.
+
+## Contributing
+
+Questions, bug reports and reproductions on other hardware are welcome as
+[GitHub issues](https://github.com/ozatamago/protocol-bo-ai4dd2026/issues); see [CONTRIBUTING.md](CONTRIBUTING.md).
+The code in `experiments/` is kept as it produced the paper's results, so changes to it are accepted only as fixes
+that keep `pytest` passing.
 
 ## License
 

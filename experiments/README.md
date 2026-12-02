@@ -1,5 +1,8 @@
 # experiments/: code of the experiments
 
+To run whole experiments with the paper's settings, use `../scripts/run_section41.sh` and
+`../scripts/run_section42.sh` (root README, "Running the experiments").
+
 The scripts import each other from this directory and write their run records to `../results/` (the directory
 `results/` next to `experiments/`). Run them from this directory. Where each file came from is recorded in
 [PROVENANCE.md](PROVENANCE.md).
