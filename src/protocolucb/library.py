@@ -59,21 +59,33 @@ class Node:
 class Protocol:
     """A protocol: nodes, the terminal node ``output``, and the table of candidate conditions.
 
-    ``candidates`` maps each condition name used by the nodes to a 1-D array; all arrays have the same length (the
+    ``output`` is the id of the terminal node, or, for several objectives, a mapping ``{objective: node id}`` (every
+    protocol of a library then has the same objective names). ``candidates`` maps each condition name used by the nodes to a 1-D array; all arrays have the same length (the
     number of candidates of this protocol). A protocol without conditions needs ``n_candidates=1``.
     """
 
     name: str
     nodes: Sequence[Node]
-    output: str
+    output: str | Mapping[str, str]
     candidates: Mapping[str, Sequence[float]] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         self.nodes = tuple(self.nodes)
+        if isinstance(self.output, Mapping):
+            self.output = dict(self.output)
         self.candidates = {k: np.asarray(v, dtype=np.float64).reshape(-1) for k, v in self.candidates.items()}
         lengths = {len(v) for v in self.candidates.values()}
         if len(lengths) > 1:
             raise ValueError(f"protocol {self.name!r}: candidate columns have different lengths {sorted(lengths)}")
+
+    @property
+    def objective_names(self) -> tuple[str, ...]:
+        return tuple(self.output) if isinstance(self.output, dict) else ("y",)
+
+    @property
+    def output_nodes(self) -> tuple[str, ...]:
+        """Terminal node ids, in the order of ``objective_names``."""
+        return tuple(self.output.values()) if isinstance(self.output, dict) else (self.output,)
 
     @property
     def n_candidates(self) -> int:
@@ -139,6 +151,9 @@ class CompiledLibrary:
     # (protocol index, node id) -> (block, latent point of that block for every candidate), for hidden nodes
     node_points: dict = field(default_factory=dict)
     block_offsets: tuple[int, ...] = ()  # start of each block in the concatenated vector of block values
+    objectives: tuple[str, ...] = ("y",)
+    n_rows: int = 0  # terminal rows = protocol-condition pairs x objectives
+    row_of: np.ndarray | None = None  # (n_candidates, n_objectives): terminal row of each pair and objective
 
 
 class ProtocolLibrary:
@@ -162,6 +177,15 @@ class ProtocolLibrary:
 
     # ------------------------------------------------------------------ queries
     @property
+    def objective_names(self) -> tuple[str, ...]:
+        return tuple(self.output) if isinstance(self.output, dict) else ("y",)
+
+    @property
+    def output_nodes(self) -> tuple[str, ...]:
+        """Terminal node ids, in the order of ``objective_names``."""
+        return tuple(self.output.values()) if isinstance(self.output, dict) else (self.output,)
+
+    @property
     def n_candidates(self) -> int:
         return self.compiled.n_candidates
 
@@ -179,14 +203,27 @@ class ProtocolLibrary:
         of ``protocol``) at ``condition``."""
         k = self.protocol_index(protocol)
         p = self.protocols[k]
-        if node == p.output:
-            raise ValueError(f"{node!r} is the terminal node of {protocol!r}; observe it without node=")
+        if node in p.output_nodes:
+            raise ValueError(f"{node!r} is a terminal node of {protocol!r}; observe it as an output, not with node=")
         key = (k, node)
         if key not in self.compiled.node_points:
             raise KeyError(f"protocol {protocol!r} has no non-terminal node {node!r}")
         i = condition if isinstance(condition, (int, np.integer)) else p.index_of(condition)
         block, points = self.compiled.node_points[key]
         return int(self.compiled.block_offsets[block] + points[int(i)])
+
+    @property
+    def objectives(self) -> tuple[str, ...]:
+        return self.compiled.objectives
+
+    def row_index(self, protocol: str, condition: int | Mapping[str, float], objective: str | None = None) -> int:
+        """Terminal row of a (protocol, candidate, objective); ``objective`` may be omitted with one objective."""
+        objs = self.compiled.objectives
+        if objective is None:
+            if len(objs) != 1:
+                raise ValueError(f"this library has objectives {list(objs)}; name one")
+            objective = objs[0]
+        return int(self.compiled.row_of[self.flat_index(protocol, condition), objs.index(objective)])
 
     def flat_index(self, protocol: str, condition: int | Mapping[str, float]) -> int:
         """Flat index of a (protocol, candidate) pair; ``condition`` is a candidate index or a dict of conditions."""
@@ -218,8 +255,13 @@ class ProtocolLibrary:
             if len(set(ids)) != len(ids):
                 raise ValueError(f"protocol {p.name!r}: node ids are not unique")
             by_id = {n.id: n for n in p.nodes}
-            if p.output not in by_id:
-                raise ValueError(f"protocol {p.name!r}: output node {p.output!r} does not exist")
+            outs = p.output_nodes
+            for o in outs:
+                if o not in by_id:
+                    raise ValueError(f"protocol {p.name!r}: output node {o!r} does not exist")
+            if p.objective_names != self.protocols[0].objective_names:
+                raise ValueError(f"protocol {p.name!r} has objectives {list(p.objective_names)}, but "
+                                 f"{self.protocols[0].name!r} has {list(self.protocols[0].objective_names)}")
             for n in p.nodes:
                 for q in n.parents:
                     if q not in by_id:
@@ -235,13 +277,14 @@ class ProtocolLibrary:
                 self.operation_types[n.type].lengthscales(d)
             _topological_order(p)  # raises on cycles
             children = {q for n in p.nodes for q in n.parents}
-            if p.output in children:
-                raise ValueError(f"protocol {p.name!r}: the output node {p.output!r} feeds another node")
-            reachable = _ancestors(p, p.output) | {p.output}
+            for o in outs:
+                if o in children:
+                    raise ValueError(f"protocol {p.name!r}: the output node {o!r} feeds another node")
+            reachable = set(outs).union(*(_ancestors(p, o) for o in outs))
             if reachable != set(ids):
-                raise ValueError(f"protocol {p.name!r}: nodes {sorted(set(ids) - reachable)} do not lead to the output")
-            terminal_types.add(by_id[p.output].type)
-            hidden_types.update(n.type for n in p.nodes if n.id != p.output)
+                raise ValueError(f"protocol {p.name!r}: nodes {sorted(set(ids) - reachable)} do not lead to an output")
+            terminal_types.update(by_id[o].type for o in outs)
+            hidden_types.update(n.type for n in p.nodes if n.id not in outs)
         both = terminal_types & hidden_types
         if both:
             raise ValueError(f"operation types {sorted(both)} are used both as terminal and as non-terminal operations; "
@@ -252,24 +295,24 @@ class ProtocolLibrary:
     def _compile(self) -> CompiledLibrary:
         type_names = sorted(self.operation_types)
         tindex = {t: i for i, t in enumerate(type_names)}
-        terminal_names = {self._node(p, p.output).type for p in self.protocols}
+        terminal_names = {self._node(p, o).type for p in self.protocols for o in p.output_nodes}
+        objectives = self.protocols[0].objective_names
         hidden = tuple(tindex[t] for t in type_names if t not in terminal_names)
         blocks: list[Block] = []
         signature_to_block: dict[tuple, int] = {}
-        terminal_parent_blocks, terminal_parent_index, terminal_conditions = [], [], []
+        terminal_parent_blocks, terminal_parent_index, terminal_conditions, terminal_type_rows = [], [], [], []
         all_node_points = {}
         for pk, p in enumerate(self.protocols):
             # node id -> (block, point index of that block for every candidate of p)
             node_points: dict[str, tuple[int, np.ndarray]] = {}
+            term: dict[str, tuple] = {}
             for nid in _topological_order(p):
                 n = self._node(p, nid)
                 cond = np.stack([p.candidates[c] for c in n.conditions], axis=1) if n.conditions else np.zeros((p.n_candidates, 0))
                 parents = tuple(node_points[q][0] for q in n.parents)
                 pidx = np.stack([node_points[q][1] for q in n.parents], axis=1) if n.parents else np.zeros((p.n_candidates, 0), dtype=np.int64)
-                if nid == p.output:
-                    terminal_parent_blocks.append(parents)
-                    terminal_parent_index.append(pidx)
-                    terminal_conditions.append(cond)
+                if nid in p.output_nodes:
+                    term[nid] = (parents, pidx, cond, tindex[n.type])
                     continue
                 # distinct input points: same parent points and same condition values
                 keys = np.concatenate([pidx.astype(np.float64), cond], axis=1)
@@ -288,6 +331,12 @@ class ProtocolLibrary:
                     signature_to_block[key] = len(blocks) - 1
                 node_points[nid] = (signature_to_block[key], point_of_candidate)
                 all_node_points[(pk, nid)] = node_points[nid]
+            for o in p.output_nodes:  # terminal rows: protocol by protocol, objective by objective
+                parents, pidx, cond, ti = term[o]
+                terminal_parent_blocks.append(parents)
+                terminal_parent_index.append(pidx)
+                terminal_conditions.append(cond)
+                terminal_type_rows.append(np.full(p.n_candidates, ti))
         blocks_of_type = {ti: tuple(b for b, blk in enumerate(blocks) if blk.type_index == ti) for ti in hidden}
         segment, start = {}, 0
         for ti in hidden:
@@ -295,7 +344,14 @@ class ProtocolLibrary:
             segment[ti] = (start, start + n)
             start += n
         offsets = np.cumsum([0] + [p.n_candidates for p in self.protocols])
-        terminal_type = np.concatenate([np.full(p.n_candidates, tindex[self._node(p, p.output).type]) for p in self.protocols])
+        terminal_type = np.concatenate(terminal_type_rows)
+        n_obj = len(objectives)
+        row_of = np.zeros((int(offsets[-1]), n_obj), dtype=np.int64)
+        row = 0
+        for k, p in enumerate(self.protocols):
+            for j in range(n_obj):
+                row_of[offsets[k]: offsets[k] + p.n_candidates, j] = np.arange(row, row + p.n_candidates)
+                row += p.n_candidates
         type_input_dim = tuple(self._input_dim[t] for t in type_names)
         return CompiledLibrary(
             types=tuple(self.operation_types[t] for t in type_names),
@@ -311,6 +367,9 @@ class ProtocolLibrary:
             terminal_parent_blocks=tuple(terminal_parent_blocks),
             terminal_parent_index=tuple(terminal_parent_index),
             node_points=all_node_points,
+            objectives=objectives,
+            n_rows=int(row),
+            row_of=row_of,
             block_offsets=tuple(int(x) for x in np.cumsum([0] + [b.n_points for b in blocks])[:-1]),
             terminal_conditions=tuple(terminal_conditions),
             terminal_input_dim=max(type_input_dim[tindex[t]] for t in terminal_names),

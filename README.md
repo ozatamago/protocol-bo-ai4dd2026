@@ -181,7 +181,8 @@ See [examples/quickstart.py](examples/quickstart.py), [examples/dna_assembly/](e
 - Put the conditions on scales where the lengthscales are meaningful (or give one lengthscale per input in the units
   of that input). Operation outputs have the prior scale of `amplitude`; the paper used amplitude 0.7 and
   lengthscales 1.0 (first-stage operations on conditions in [-1, 1]) and 0.5 (operations on upstream outputs).
-- The terminal (measured) operation is integrated out exactly and must be a type that does not occur elsewhere.
+- The terminal (measured) operation is integrated out exactly and must be a type that does not occur elsewhere
+  (with several objectives, one such type per objective).
 - The cost grows with the number of distinct input points of each hidden operation type (a Cholesky factorisation
   per particle) and with the number of particles. Small libraries run on a CPU; for libraries of the paper's size
   (16 protocols x 64 conditions) use a GPU and 16,384 particles, as in the paper. On machines with more than
@@ -201,16 +202,32 @@ loaders reject them with an error (or need an explicit choice), because the mode
   below 0.5, add more medium") and a loop that repeats until a condition is met ("passage until confluent") cannot
   be modelled as such. They can only be used with the arm or the number of repetitions fixed in advance
   (`branch_arms`, `loop_iterations`, `repeat`), and each fixed choice is then a separate protocol.
-- **Only one measured output per protocol is optimised.** ProtocolUCB maximises a single scalar response. Optimising
-  several measurements at once (multi-objective optimisation, or constraints on a second measurement) is not
-  supported; combine them into one score before using ProtocolUCB, or optimise them separately. (Measurements of
-  intermediate operations can still be *used for learning*; see below.)
+- **Constraints on a measurement are not supported.** Several measured outputs can be optimised together (see
+  *Several objectives* below), but a requirement such as "purity at least 0.9" is not modelled; treat the
+  constrained measurement as an objective and pick from the Pareto set.
 
 **Intermediate measurements are supported for learning.** The paper observes only the final output, but when an
 intermediate result is also measured (e.g. the DNA concentration after assembly), give it to ProtocolUCB with
 `observe(protocol, conditions, y, node="assembly")` (or a `node` column in the CSV). It enters the likelihood as a
 noisy measurement of that operation's output (noise s.d. `intermediate_noise_std`, default `noise_std`) and informs
 the shared operation model in every protocol; the final output remains the quantity that is optimised.
+
+**Several objectives.** A protocol can end in several measured outputs, each optimised (maximised): give
+`Protocol(..., output={"yield": "measure", "purity": "assay"})`, with the same objective names in every protocol and
+one terminal operation type per objective (Python API only for now; the file loaders and the `protocolucb` command
+build one output per protocol). Observations are then mappings (`observe(p, c, {"yield": 0.8, "purity":
+0.3})`; a missing objective is allowed), `posterior()` returns arrays of shape `(n_pairs, n_objectives)`, and
+`pareto_set()` returns the pairs whose posterior means are not dominated. Two acquisition rules are available:
+
+- `suggest(acquisition="rs-ucb")` (default): random scalarization UCB (Paria, Kandasamy and Poczos, UAI 2019). Each
+  step draws weights from a flat Dirichlet distribution and maximises the Chebyshev scalarization of the
+  per-objective UCBs `mean + c_n * sd` of ProtocolUCB, so the Pareto front is explored over successive steps;
+- `suggest(acquisition="ehvi")`: expected hypervolume improvement over the Pareto front of the posterior means at
+  the observed pairs, computed by Monte Carlo over the particles.
+
+`validation/multiobjective.py` compares them on a two-objective version of the branching-and-merging library (see
+[Validation of the protocolucb API](#validation-of-the-protocolucb-api)). The consistency theorem of the paper covers
+one objective only.
 
 Other requirements, which the loaders handle where they can:
 
@@ -253,6 +270,31 @@ its mean over all 128 replicates (0.067), while the API's 0.071 is close to that
 4 min per replicate on one H100 NVL or about 10 min on one V100 (the paper's code: 20 min on one V100). The records
 are in `results/api_validation/PB-W16/` and the full comparison (t = 16, 24, 32, 40, and against independent
 GPN-UCB) in `results/api_validation/comparison_PB-W16_32reps.txt`.
+
+Three small checks on CPU (minutes each) cover what the paper's experiments do not. The library has two protocols,
+`diamond` (Prep -> {Heat, Wash} -> Mix -> Measure: a branch and a merge) and `chain` (Prep -> Heat -> Measure), with
+30 protocol-condition pairs; each operation is a function drawn from a squared-exponential GP (amplitude 0.7,
+lengthscales 1.0 on conditions and 0.5 on upstream outputs), and observations have noise s.d. 0.1. Means over
+objectives drawn from the prior, 95% paired bootstrap intervals, 2 initial observations, 512 particles.
+
+3. **Branching and merging** (`validation/branch_merge.py --reps 50`). After 6 observations the particle
+   posterior agrees with importance sampling from 2^17 prior draws to 0.016 (mean) and 0.015 (s.d.). The simple
+   regret of ProtocolUCB is lower than that of random search from 10 observations on: 0.043 versus 0.091 at 14
+   observations (difference 0.049 [0.014, 0.088]). Measuring the output of Heat in every experiment as well
+   (`--intermediate heat`) makes no clear difference here (-0.001 [-0.015, 0.013] at 14 observations).
+4. **Two objectives** (`validation/multiobjective.py --reps 20`; Measure and Assay after the last operation, 60
+   output values). Hypervolume regret of the recommended set (posterior Pareto set; random search: the
+   non-dominated observed pairs):
+
+| Observations | RS-UCB | EHVI | Random search | Random minus RS-UCB | Random minus EHVI | RS-UCB minus EHVI |
+|---|---|---|---|---|---|---|
+| 5 | 0.259 | 0.348 | 0.642 | 0.383 [0.108, 0.732] | 0.294 [0.111, 0.495] | -0.089 [-0.281, 0.035] |
+| 8 | 0.121 | 0.134 | 0.574 | 0.453 [0.157, 0.840] | 0.440 [0.144, 0.801] | -0.012 [-0.107, 0.100] |
+| 14 | 0.115 | 0.057 | 0.372 | 0.257 [0.005, 0.641] | 0.315 [0.057, 0.689] | 0.058 [-0.036, 0.165] |
+
+   Both acquisition rules beat random search; the difference between them is inconclusive with 20 objectives
+   (the regret is heavy-tailed: one replicate left EHVI at 0.46 and RS-UCB at 0.004). Part of the gap to random
+   search comes from the recommendation rule, since random search recommends only pairs it has observed.
 
 ## Repository structure
 

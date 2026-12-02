@@ -4,7 +4,7 @@
 Library (operation types shared across protocols; conditions x in [-1, 1] and t in {-1, 0, 1}):
 
     diamond:  Prep(x) --> Heat(t) --+
-                    \\               +--> Combine --> Measure
+                    \\               +--> Mix --> Measure
                      +-> Wash ------+
     chain:    Prep(x) --> Heat(t) --> Measure
 
@@ -34,8 +34,8 @@ def library() -> ProtocolLibrary:
         Node("prep", "Prep", conditions=("x",)),
         Node("heat", "Heat", parents=("prep",), conditions=("t",)),
         Node("wash", "Wash", parents=("prep",)),                       # branch: prep feeds heat and wash
-        Node("combine", "Combine", parents=("heat", "wash")),          # merge: two inputs
-        Node("measure", "Measure", parents=("combine",)),
+        Node("mix", "Mix", parents=("heat", "wash")),                  # merge: mixes the two materials
+        Node("measure", "Measure", parents=("mix",)),
     ], "measure", cand)
     chain = Protocol("chain", [
         Node("prep", "Prep", conditions=("x",)),
@@ -43,7 +43,7 @@ def library() -> ProtocolLibrary:
         Node("measure", "Measure", parents=("heat",)),
     ], "measure", cand)
     types = [OperationType("Prep", 0.7, 1.0), OperationType("Heat", 0.7, (0.5, 1.0)), OperationType("Wash"),
-             OperationType("Combine"), OperationType("Measure")]
+             OperationType("Mix"), OperationType("Measure")]
     return ProtocolLibrary([diamond, chain], types)
 
 
@@ -62,16 +62,28 @@ def posterior_check(lib, particles, seed=0):
     return float(np.max(np.abs(m - rm))), float(np.max(np.abs(s - rs))), float(ess), opt.n_resample
 
 
-def optimisation(lib, reps, rounds, particles):
+def optimisation(lib, reps, rounds, particles, intermediate=()):
+    """Simple regret per replicate and round. ``intermediate``: node ids whose outputs are also measured (noise
+    s.d. 0.1) in every experiment that runs them (the default measures only the final output)."""
     names = [p.name for p in lib.protocols]
     ucb, rnd = np.zeros((reps, rounds + 1)), np.zeros((reps, rounds + 1))
     for r in range(reps):
         rng = np.random.default_rng(1000 + r)
-        _, truth = GPNetwork(lib.compiled, noise_std=0.1).sample_prior(rng)
+        net = GPNetwork(lib.compiled, noise_std=0.1)
+        xi, truth = net.sample_prior(rng)
         noisy = truth + 0.1 * rng.normal(size=truth.size)
+        hidden = np.asarray(net.hidden_vector(net.hidden_values(xi))) if lib.compiled.latent_dim else np.zeros(0)
+        hidden_noisy = hidden + 0.1 * np.random.default_rng(5000 + r).normal(size=hidden.size)
         start = [(n, 7) for n in names]  # middle candidate of each protocol
+
+        def data(n, i):
+            out = [(n, i, noisy[lib.flat_index(n, i)])]
+            for node in intermediate:
+                if any(nd.id == node for nd in lib.protocol(n).nodes):
+                    out.append((n, i, hidden_noisy[lib.hidden_point(n, i, node)], node))
+            return out
         opt = ProtocolUCB(lib, noise_std=0.1, n_particles=particles, pcn_steps=24, seed=r)
-        opt.observe_many([(n, i, noisy[lib.flat_index(n, i)]) for n, i in start])
+        opt.observe_many([d for n, i in start for d in data(n, i)])
         seen = {lib.flat_index(n, i) for n, i in start}
         order = rng.permutation([k for k in range(lib.n_candidates) if k not in seen])
         rnd_seen = list(seen)
@@ -82,7 +94,7 @@ def optimisation(lib, reps, rounds, particles):
             rnd[r, k] = truth.max() - truth[j]
             if k < rounds:
                 s = opt.suggest()
-                opt.observe(s.protocol, s.index, noisy[lib.flat_index(s.protocol, s.index)])
+                opt.observe_many(data(s.protocol, s.index))
                 rnd_seen.append(int(order[k]))
     return ucb, rnd
 
@@ -92,6 +104,7 @@ def main():
     ap.add_argument("--reps", type=int, default=20)
     ap.add_argument("--rounds", type=int, default=12)
     ap.add_argument("--particles", type=int, default=512)
+    ap.add_argument("--intermediate", nargs="*", default=[], help="node ids also measured, e.g. heat")
     ap.add_argument("--out", default=os.path.join(os.path.dirname(__file__), "..", "results", "api_validation", "branch_merge.npz"))
     a = ap.parse_args()
     lib = library()
@@ -101,7 +114,7 @@ def main():
     print(f"\n1. posterior after 6 observations: max |mean - reference| = {dm:.3f}, max |sd - reference| = {ds:.3f} "
           f"(reference ESS {ess:.0f}; {nres} resamplings) [{time.time() - t0:.0f} s]")
     t0 = time.time()
-    ucb, rnd = optimisation(lib, a.reps, a.rounds, a.particles)
+    ucb, rnd = optimisation(lib, a.reps, a.rounds, a.particles, a.intermediate)
     np.savez(a.out, ucb=ucb, random=rnd, observations=np.arange(a.rounds + 1) + 2, posterior_max_mean_error=dm,
              posterior_max_sd_error=ds)
     boot = lambda v: np.percentile(np.random.default_rng(0).choice(v, (10000, len(v))).mean(1), [2.5, 97.5])

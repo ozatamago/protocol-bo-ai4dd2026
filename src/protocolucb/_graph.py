@@ -76,8 +76,8 @@ def split_types_by_input_dim(protocols: Sequence[Protocol]) -> list[Protocol]:
         for n in p.nodes:
             dims.setdefault(n.type, set()).add(len(n.parents) + len(n.conditions))
     multi = {t for t, d in dims.items() if len(d) > 1}
-    terminal = {next(n.type for n in p.nodes if n.id == p.output) for p in protocols}
-    hidden = {n.type for p in protocols for n in p.nodes if n.id != p.output}
+    terminal = {n.type for p in protocols for n in p.nodes if n.id in p.output_nodes}
+    hidden = {n.type for p in protocols for n in p.nodes if n.id not in p.output_nodes}
     both = terminal & hidden  # the terminal operation is integrated out exactly and needs its own type
 
     def rename(n, is_output):
@@ -88,7 +88,7 @@ def split_types_by_input_dim(protocols: Sequence[Protocol]) -> list[Protocol]:
         return list(protocols)
     out = []
     for p in protocols:
-        nodes = [Node(n.id, rename(n, n.id == p.output), n.parents, n.conditions) for n in p.nodes]
+        nodes = [Node(n.id, rename(n, n.id in p.output_nodes), n.parents, n.conditions) for n in p.nodes]
         out.append(Protocol(p.name, nodes, p.output, p.candidates))
     return out
 

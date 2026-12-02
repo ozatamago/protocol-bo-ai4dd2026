@@ -15,8 +15,8 @@ from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 
 ROOT = Path(__file__).resolve().parents[1]
 BLUE, RED, INK, MUTED = "#0F4D92", "#B64342", "#1d1d1f", "#6b6b70"
-TYPE_COLOR = {"Prep": "#42949E", "Heat": "#E9A6A1", "Wash": "#AADCA9", "Combine": "#9A4D8E", "Measure": "#FFD700"}
-TYPE_TEXT = {"Combine": "white", "Prep": "white"}
+TYPE_COLOR = {"Prep": "#42949E", "Heat": "#E9A6A1", "Wash": "#AADCA9", "Mix": "#9A4D8E", "Measure": "#FFD700"}
+TYPE_TEXT = {"Mix": "white", "Prep": "white"}
 
 plt.rcParams.update({"font.family": ["DejaVu Sans", "Helvetica", "Arial", "sans-serif"], "font.size": 13,
                      "axes.spines.top": False, "axes.spines.right": False, "axes.linewidth": 1.8,
@@ -46,12 +46,12 @@ def protocols(ax):
     ax.set_xlim(-0.3, 8.6)
     ax.set_ylim(-0.75, 4.2)
     ax.axis("off")
-    # diamond: Prep -> {Heat, Wash} -> Combine -> Measure
+    # diamond: Prep -> {Heat, Wash} -> Mix -> Measure
     ax.text(-0.25, 3.95, "diamond", fontsize=13, fontweight="bold", color=INK, va="top")
     p = node(ax, 0.75, 2.75, "Prep", "x")
     h = node(ax, 2.95, 3.4, "Heat", "t")
     w = node(ax, 2.95, 2.1, "Wash")
-    c = node(ax, 5.15, 2.75, "Combine")
+    c = node(ax, 5.15, 2.75, "Mix")
     m = node(ax, 7.35, 2.75, "Measure")
     for a, b in ((p, h), (p, w), (h, c), (w, c), (c, m)):
         arrow(ax, a, b)

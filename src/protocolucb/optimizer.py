@@ -12,7 +12,7 @@ Appendix B; ``pcn_mode="segment-blocked"``, 48 pCN steps, ESS fraction 0.65).
 from __future__ import annotations
 
 import math
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 import jax
@@ -28,13 +28,13 @@ BETA_MIN, BETA_MAX = 0.002, 0.5
 
 @dataclass(frozen=True)
 class Suggestion:
-    """A protocol-condition pair."""
+    """A protocol-condition pair (``mean`` and ``sd`` are tuples, one per objective, with several objectives)."""
 
     protocol: str
     index: int
     conditions: dict[str, float]
-    mean: float
-    sd: float
+    mean: float | tuple
+    sd: float | tuple
 
 
 def c_schedule(n_observations: int) -> float:
@@ -78,8 +78,9 @@ class ProtocolUCB:
         self.loglik = np.zeros(self.n_particles)
         self.blocks = [c.segment[t] for t in c.hidden_types]
         self.betas = np.full(len(self.blocks), float(initial_beta))
-        self.obs_idx: list[int] = []
+        self.obs_idx: list[int] = []  # terminal rows observed
         self.obs_y: list[float] = []
+        self.obs_pairs: list[int] = []  # experiments (protocol-condition pairs) run
         self.int_idx: list[int] = []  # observed intermediate values (index into the hidden vector)
         self.int_y: list[float] = []
         self.n_resample = 0
@@ -89,39 +90,71 @@ class ProtocolUCB:
     # ------------------------------------------------------------------ public API
     @property
     def n_observations(self) -> int:
-        return len(self.obs_idx)
+        """Number of experiments (protocol-condition pairs with a measured output)."""
+        return len(self.obs_pairs)
 
-    def observe(self, protocol: str, condition: int | Mapping[str, float], y: float, node: str | None = None) -> None:
-        """Add the measured terminal output ``y`` of ``protocol`` at ``condition`` (candidate index or dict).
+    @property
+    def objectives(self) -> tuple[str, ...]:
+        return self.library.objectives
 
-        With ``node``, ``y`` is a measurement of that intermediate (non-terminal) operation's output instead, with
-        noise s.d. ``intermediate_noise_std`` (default ``noise_std``); it informs the shared operation models. Only
-        the terminal output is optimised.
+    def observe(self, protocol: str, condition: int | Mapping[str, float], y, node: str | None = None) -> None:
+        """Add the measured output ``y`` of ``protocol`` at ``condition`` (candidate index or dict).
+
+        With several objectives, ``y`` is a mapping ``{objective: value}`` (some objectives may be missing) or a
+        sequence in the order of ``objectives``. With ``node``, ``y`` is a measurement of that intermediate
+        (non-terminal) operation's output instead, with noise s.d. ``intermediate_noise_std`` (default
+        ``noise_std``); it informs the shared operation models.
         """
         self.observe_many([(protocol, condition, y, node)])
 
     def observe_many(self, data) -> None:
         """Add several observations ``[(protocol, condition, y[, node]), ...]`` and update the posterior once."""
+        objs = self.objectives
         for item in data:
             protocol, condition, y = item[:3]
             node = item[3] if len(item) > 3 else None
-            if node is None or node == self.library.protocol(protocol).output:
-                self.obs_idx.append(self.library.flat_index(protocol, condition))
-                self.obs_y.append(float(y))
+            p = self.library.protocol(protocol)
+            if node is not None and node in p.output_nodes:  # a terminal node named explicitly
+                y, node = {objs[p.output_nodes.index(node)]: y}, None
+            if node is None:
+                if isinstance(y, Mapping):
+                    values = dict(y)
+                elif np.ndim(y) == 0:
+                    if len(objs) != 1:
+                        raise ValueError(f"give one value per objective {list(objs)} (a mapping or a sequence)")
+                    values = {objs[0]: float(y)}
+                else:
+                    values = dict(zip(objs, np.asarray(y, dtype=float)))
+                for obj, v in values.items():
+                    if v is None or (isinstance(v, float) and math.isnan(v)):
+                        continue
+                    self.obs_idx.append(self.library.row_index(protocol, condition, obj))
+                    self.obs_y.append(float(v))
+                pair = self.library.flat_index(protocol, condition)
+                if pair not in self.obs_pairs:
+                    self.obs_pairs.append(pair)
             else:
                 self.int_idx.append(self.library.hidden_point(protocol, condition, node))
                 self.int_y.append(float(y))
         self._update()
 
-    def posterior(self) -> tuple[np.ndarray, np.ndarray]:
-        """Posterior mean and standard deviation of the noiseless terminal output at every flat candidate."""
+    def _row_moments(self):
+        """Per-particle posterior means and variances at every terminal row, and the particle weights."""
         obs = self._padded()
         mean_i, var_i = self._call("moments", obs)(self.particles, *obs)
-        mean_i, var_i = np.asarray(mean_i), np.asarray(var_i)
-        w = self._weights()
+        return np.asarray(mean_i), np.asarray(var_i), self._weights()
+
+    def posterior(self) -> tuple[np.ndarray, np.ndarray]:
+        """Posterior mean and standard deviation of the noiseless output at every protocol-condition pair:
+        arrays of shape ``(n_pairs,)``, or ``(n_pairs, n_objectives)`` with several objectives."""
+        mean_i, var_i, w = self._row_moments()
         mean = w @ mean_i
         var = w @ (var_i + mean_i**2) - mean**2
-        return mean, np.sqrt(np.maximum(var, 0.0))
+        row_of = self.library.compiled.row_of
+        mean, sd = mean[row_of], np.sqrt(np.maximum(var, 0.0))[row_of]
+        if row_of.shape[1] == 1:
+            return mean[:, 0], sd[:, 0]
+        return mean, sd
 
     def posterior_by_protocol(self) -> dict[str, tuple[np.ndarray, np.ndarray]]:
         mean, sd = self.posterior()
@@ -130,20 +163,75 @@ class ProtocolUCB:
             out[p.name] = (mean[off[k]: off[k] + p.n_candidates], sd[off[k]: off[k] + p.n_candidates])
         return out
 
-    def suggest(self, protocols: list[str] | None = None) -> Suggestion:
-        """Next pair: the largest ``mean + c_n * sd`` among the pairs not yet observed (optionally within ``protocols``)."""
-        mean, sd = self.posterior()
-        ucb = mean + c_schedule(self.n_observations) * sd
+    def suggest(self, protocols: list[str] | None = None, *, acquisition: str | None = None,
+                ref_point: Sequence[float] | None = None, n_samples: int = 512) -> Suggestion:
+        """Next pair among the pairs not yet observed (optionally within ``protocols``).
+
+        One objective: the largest ``mean + c_n * sd`` (the paper's rule). Several objectives:
+
+        * ``acquisition="rs-ucb"`` (default): random scalarization UCB (Paria, Kandasamy and Poczos, UAI 2019) --
+          draw weights ``lam ~ Dirichlet(1)`` and maximise the Chebyshev scalarization
+          ``min_j lam_j (UCB_j - r_j) / s_j`` of the per-objective UCBs (``r``: reference point, ``s``: range of the
+          posterior means), so that the Pareto front is explored over successive experiments;
+        * ``acquisition="ehvi"``: expected hypervolume improvement over the Pareto front of the posterior means at
+          the observed pairs, by Monte Carlo over particles (``n_samples`` draws; given a particle, the objectives
+          of one pair are independent Gaussians).
+
+        ``ref_point`` (one value per objective, to be exceeded) defaults to the worst posterior mean minus 10% of
+        the range.
+        """
         allowed = self._mask(protocols)
-        allowed[np.asarray(self.obs_idx, dtype=int)] = False
+        allowed[np.asarray(self.obs_pairs, dtype=int)] = False
         if not allowed.any():
             raise RuntimeError("every candidate pair has been observed")
-        flat = int(np.flatnonzero(allowed)[np.argmax(ucb[allowed])])
-        return self._suggestion(flat, mean, sd)
+        cand = np.flatnonzero(allowed)
+        if len(self.objectives) == 1:
+            mean, sd = self.posterior()
+            ucb = mean + c_schedule(self.n_observations) * sd
+            return self._suggestion(int(cand[np.argmax(ucb[cand])]), mean, sd)
+        acquisition = acquisition or "rs-ucb"
+        mean, sd = self.posterior()
+        ref = self._ref_point(mean, ref_point)
+        if acquisition == "rs-ucb":
+            lam = self.rng.dirichlet(np.ones(len(self.objectives)))
+            scale = np.maximum(mean.max(0) - mean.min(0), 1e-12)
+            ucb = mean + c_schedule(self.n_observations) * sd
+            score = np.min(lam * (ucb - ref) / scale, axis=1)
+            return self._suggestion(int(cand[np.argmax(score[cand])]), mean, sd)
+        if acquisition == "ehvi":
+            front = pareto_front(mean[np.asarray(self.obs_pairs, dtype=int)]) if self.obs_pairs else np.zeros((0, mean.shape[1]))
+            ehvi = self._ehvi(cand, front, ref, n_samples)
+            return self._suggestion(int(cand[np.argmax(ehvi)]), mean, sd)
+        raise ValueError(f"unknown acquisition {acquisition!r} (use 'rs-ucb' or 'ehvi')")
+
+    def _ref_point(self, mean, ref_point):
+        if ref_point is not None:
+            return np.asarray(ref_point, dtype=float)
+        return mean.min(0) - 0.1 * np.maximum(mean.max(0) - mean.min(0), 1e-12)
+
+    def _ehvi(self, cand, front, ref, n_samples):
+        mean_i, var_i, w = self._row_moments()
+        row_of = self.library.compiled.row_of[cand]  # (n_cand, n_obj)
+        draw = self.rng.choice(len(w), size=n_samples, p=w)  # particles
+        m = mean_i[draw][:, row_of]  # (S, n_cand, n_obj)
+        sd = np.sqrt(np.maximum(var_i[draw][:, row_of], 0.0))
+        y = m + sd * self.rng.normal(size=m.shape)
+        return hypervolume_improvement(y.reshape(-1, y.shape[-1]), front, ref).reshape(n_samples, len(cand)).mean(0)
+
+    def pareto_set(self) -> list[Suggestion]:
+        """Pairs whose posterior means are not dominated (several objectives; all maximised)."""
+        mean, sd = self.posterior()
+        if mean.ndim == 1:
+            return [self.recommend()]
+        nd = non_dominated(mean)
+        return [self._suggestion(int(i), mean, sd) for i in np.flatnonzero(nd)]
 
     def recommend(self, protocol: str | None = None) -> Suggestion:
-        """The pair with the largest posterior mean (within ``protocol`` if given)."""
+        """The pair with the largest posterior mean (within ``protocol`` if given); one objective only (with several
+        objectives use ``pareto_set``)."""
         mean, sd = self.posterior()
+        if mean.ndim > 1:
+            raise ValueError("several objectives: use pareto_set()")
         allowed = self._mask([protocol] if protocol else None)
         flat = int(np.flatnonzero(allowed)[np.argmax(mean[allowed])])
         return self._suggestion(flat, mean, sd)
@@ -262,4 +350,61 @@ class ProtocolUCB:
 
     def _suggestion(self, flat: int, mean: np.ndarray, sd: np.ndarray) -> Suggestion:
         name, i = self.library.unflatten(flat)
-        return Suggestion(name, i, self.library.protocol(name).candidate(i), float(mean[flat]), float(sd[flat]))
+        m, s = mean[flat], sd[flat]
+        conv = (lambda v: float(v)) if np.ndim(m) == 0 else (lambda v: tuple(float(x) for x in v))
+        return Suggestion(name, i, self.library.protocol(name).candidate(i), conv(m), conv(s))
+
+
+# ---------------------------------------------------------------------------------------------- Pareto utilities
+def non_dominated(points: np.ndarray) -> np.ndarray:
+    """Mask of the points not dominated by another (maximisation)."""
+    p = np.asarray(points, dtype=float)
+    ge = np.all(p[None, :, :] >= p[:, None, :], axis=2)  # ge[i, j]: j >= i in every objective
+    gt = np.any(p[None, :, :] > p[:, None, :], axis=2)
+    return ~np.any(ge & gt, axis=1)
+
+
+def pareto_front(points: np.ndarray) -> np.ndarray:
+    p = np.asarray(points, dtype=float)
+    return p[non_dominated(p)] if len(p) else p
+
+
+def hypervolume(points: np.ndarray, ref: np.ndarray) -> float:
+    """Hypervolume dominated by ``points`` above ``ref`` (maximisation), exact (recursive slicing)."""
+    p = np.asarray(points, dtype=float)
+    ref = np.asarray(ref, dtype=float)
+    p = p[np.all(p > ref, axis=1)]
+    if len(p) == 0:
+        return 0.0
+    if p.shape[1] == 1:
+        return float(p[:, 0].max() - ref[0])
+    p = pareto_front(p)
+    order = np.argsort(-p[:, -1])
+    p = p[order]
+    vol, prev = 0.0, None
+    for k in range(len(p)):  # slices of the last objective, from the top
+        top = p[k, -1]
+        bottom = p[k + 1, -1] if k + 1 < len(p) else ref[-1]
+        if top > bottom:
+            vol += hypervolume(p[: k + 1, :-1], ref[:-1]) * (top - bottom)
+    return float(vol)
+
+
+def hypervolume_improvement(y: np.ndarray, front: np.ndarray, ref: np.ndarray) -> np.ndarray:
+    """Hypervolume improvement of each row of ``y`` over ``front`` (maximisation); exact and vectorised for two
+    objectives, recursive otherwise."""
+    y = np.asarray(y, dtype=float)
+    front = pareto_front(np.asarray(front, dtype=float).reshape(-1, y.shape[1]))
+    front = front[np.all(front > ref, axis=1)] if len(front) else front
+    if y.shape[1] == 2:
+        # staircase of the front: for u1 in (e_k, e_{k-1}], the front dominates up to height h_k
+        f = front[np.argsort(-front[:, 0])] if len(front) else front
+        edges = np.concatenate([[np.inf], f[:, 0], [ref[0]]]) if len(f) else np.array([np.inf, ref[0]])
+        heights = np.concatenate([[ref[1]], f[:, 1]]) if len(f) else np.array([ref[1]])
+        heights = np.maximum.accumulate(heights)
+        lo, hi = edges[1:], edges[:-1]  # segments [lo, hi]
+        width = np.clip(np.minimum(y[:, :1], hi[None, :]) - lo[None, :], 0.0, None)
+        height = np.clip(y[:, 1:2] - heights[None, :], 0.0, None)
+        return np.sum(width * height, axis=1)
+    base = hypervolume(front, ref)
+    return np.array([hypervolume(np.vstack([front, yy[None, :]]), ref) - base for yy in y])

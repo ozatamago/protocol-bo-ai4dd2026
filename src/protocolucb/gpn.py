@@ -57,7 +57,7 @@ class GPNetwork:
         # Terminal kernel parameters, one row per flat candidate (padded to the largest terminal input dimension).
         dmax = c.terminal_input_dim
         self.term_amp = np.array([c.types[t].amplitude for t in c.terminal_type])
-        ls = np.ones((c.n_candidates, dmax))
+        ls = np.ones((c.n_rows, dmax))
         for t in np.unique(c.terminal_type):
             d = c.type_input_dim[t]
             ls[c.terminal_type == t, :d] = self.lengthscales[t]
@@ -114,7 +114,7 @@ class GPNetwork:
         return values
 
     def terminal_inputs(self, xi: jnp.ndarray, values=None) -> jnp.ndarray:
-        """Input of the terminal operation at every flat candidate, ``(n_candidates, terminal_input_dim)``."""
+        """Input of the terminal operation at every terminal row (pair and objective), ``(n_rows, terminal_input_dim)``."""
         c = self.c
         if values is None:
             values = self.hidden_values(xi) if c.latent_dim else []
@@ -172,7 +172,7 @@ class GPNetwork:
         (Intermediate observations act through the particle weights only.)"""
         z = self.terminal_inputs(xi)
         L, alpha = self._observation_factor(z, obs_idx, y, mask)
-        all_idx = jnp.arange(self.c.n_candidates)
+        all_idx = jnp.arange(self.c.n_rows)
         k_co = self._terminal_kernel(z, z[obs_idx], all_idx, obs_idx)
         k_co = jnp.where(mask[None, :], k_co, 0.0)
         v = solve_triangular(L, k_co.T, lower=True)  # (n_obs, n_candidates)
@@ -181,10 +181,11 @@ class GPNetwork:
         return mean, jnp.maximum(var, 0.0)
 
     def sample_prior(self, rng: np.random.Generator) -> tuple[np.ndarray, np.ndarray]:
-        """One draw of the whole network from the prior: ``(xi, f)`` with ``f`` the terminal output at every candidate."""
+        """One draw of the whole network from the prior: ``(xi, f)`` with ``f`` the terminal output at every terminal
+        row (``library.compiled.row_of`` maps pairs and objectives to rows; with one objective, rows are pairs)."""
         xi = rng.normal(size=self.c.latent_dim)
         z = np.asarray(self.terminal_inputs(jnp.asarray(xi)))
-        idx = np.arange(self.c.n_candidates)
+        idx = np.arange(self.c.n_rows)
         k = np.asarray(self._terminal_kernel(jnp.asarray(z), jnp.asarray(z), idx, idx))
         f = np.linalg.cholesky(k + self.jitter * np.eye(len(k))) @ rng.normal(size=len(k))
         return xi, f
