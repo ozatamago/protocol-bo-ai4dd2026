@@ -21,6 +21,8 @@ dependencies = [
 # GPU runs of GPN-UCB and ProtocolUCB (the paper's runs used CUDA 12 on Tesla V100)
 cuda = ["jax[cuda12]==0.10.2"]
 test = ["pytest>=8"]
+# validation and $import resolution of ofplang v0 documents
+ofplang = ["ofplang @ git+https://github.com/kaizu/ofplang"]
 
 [project.urls]
 Paper = "https://openreview.net/forum?id=UWMCL1kx7y"

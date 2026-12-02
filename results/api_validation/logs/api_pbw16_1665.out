@@ -1,0 +1,31 @@
+rep 1: claimed by another job, skipped
+rep 2: claimed by another job, skipped
+rep 3: claimed by another job, skipped
+rep 4: joint regret t=24 0.0253 t=40 0.0015; protocol-wise t=40 0.2379; resamplings 28; 248 s
+rep 5: joint regret t=24 0.0163 t=40 0.0163; protocol-wise t=40 0.0898; resamplings 27; 239 s
+rep 6: claimed by another job, skipped
+rep 7: joint regret t=24 0.0179 t=40 0.0333; protocol-wise t=40 0.1089; resamplings 27; 241 s
+rep 8: joint regret t=24 0.0344 t=40 0.0355; protocol-wise t=40 0.4234; resamplings 17; 167 s
+rep 9: joint regret t=24 0.0381 t=40 0.0008; protocol-wise t=40 0.3145; resamplings 16; 160 s
+rep 10: claimed by another job, skipped
+rep 11: joint regret t=24 0.1109 t=40 0.1109; protocol-wise t=40 0.0269; resamplings 26; 232 s
+rep 12: joint regret t=24 0.0112 t=40 0.0261; protocol-wise t=40 0.2301; resamplings 26; 233 s
+rep 13: claimed by another job, skipped
+rep 14: joint regret t=24 0.0000 t=40 0.0000; protocol-wise t=40 0.1373; resamplings 33; 283 s
+rep 15: claimed by another job, skipped
+rep 16: claimed by another job, skipped
+rep 17: claimed by another job, skipped
+rep 18: joint regret t=24 0.0182 t=40 0.0182; protocol-wise t=40 0.0425; resamplings 24; 222 s
+rep 19: joint regret t=24 0.0141 t=40 0.0007; protocol-wise t=40 0.2383; resamplings 29; 255 s
+rep 20: claimed by another job, skipped
+rep 21: claimed by another job, skipped
+rep 22: claimed by another job, skipped
+rep 23: joint regret t=24 0.0384 t=40 0.0835; protocol-wise t=40 0.1016; resamplings 18; 179 s
+rep 24: joint regret t=24 0.0050 t=40 0.0182; protocol-wise t=40 0.2756; resamplings 27; 242 s
+rep 25: claimed by another job, skipped
+rep 26: claimed by another job, skipped
+rep 27: joint regret t=24 0.0027 t=40 0.0053; protocol-wise t=40 0.6963; resamplings 31; 268 s
+rep 28: claimed by another job, skipped
+rep 29: claimed by another job, skipped
+rep 30: joint regret t=24 0.0047 t=40 0.0000; protocol-wise t=40 0.4473; resamplings 18; 178 s
+rep 31: joint regret t=24 0.0664 t=40 0.0664; protocol-wise t=40 0.0827; resamplings 23; 217 s

@@ -17,13 +17,14 @@ pairs.
 
 This repository contains the code that produced the paper's results, the run records it produced, scripts that
 regenerate every experimental number, table and figure of the paper from those records, and **`protocolucb`, a
-Python package to run ProtocolUCB on your own protocols** (written in Python or in the labcode YAML format). Re-runs with the released
+Python package to run ProtocolUCB on your own protocols** (written in Python, in the labcode YAML format, or in ofplang v0). Re-runs with the released
 code reproduce the published records bit for bit ([Verification](#verification-of-the-code-against-the-run-records)).
 
 ## Contents
 
 - [Quick start](#quick-start)
 - [Using ProtocolUCB on your own protocols](#using-protocolucb-on-your-own-protocols)
+- [Validation of the protocolucb API](#validation-of-the-protocolucb-api)
 - [Repository structure](#repository-structure)
 - [Requirements](#requirements)
 - [Installation](#installation)
@@ -107,8 +108,25 @@ library = load_labcode(["golden_gate.yaml", "gibson.yaml", "yeast_assembly.yaml"
                        operation_types=[...])
 ```
 
-See [examples/quickstart.py](examples/quickstart.py) and [examples/dna_assembly/](examples/dna_assembly/) for a
-complete run.
+**From ofplang v0** ([kaizu/ofplang](https://github.com/kaizu/ofplang), the Object-flow Programming Language):
+atomic processes are operation types, the entry composite process is unrolled into a DAG (composite nodes are
+inlined, `map` and `fold` are unrolled over their arrays), and design choices become separate protocols: a `branch`
+on a Bool input of the entry process gives one protocol per arm, and a `do_while` gives one protocol per iteration
+count in `loop_iterations` (its real count depends on results). Branches whose condition comes from a measured
+value need `branch_arms`. Numeric inputs of the entry process are the conditions; an array input `x` is given as
+candidate columns `x[0]`, `x[1]`, .... If the `ofplang` package is installed (`pip install -e ".[ofplang]"`),
+documents are validated first and `$import` is resolved.
+
+```python
+from protocolucb import load_ofplang
+library = load_ofplang(["examples/ofplang/dna_assembly.yaml"],
+                       candidates={"dna_assembly": grid(ratio=[1, 3, 5], voltage=[1.5, 1.8, 2.1])},
+                       loop_iterations={"culture": [1, 2]})
+# -> 4 protocols: dna_assembly[use_gibson=True, culture=1], ..., dna_assembly[use_gibson=False, culture=2]
+```
+
+See [examples/quickstart.py](examples/quickstart.py), [examples/dna_assembly/](examples/dna_assembly/) and
+[examples/ofplang/](examples/ofplang/) for complete examples.
 
 **Practical notes.**
 - Put the conditions on scales where the lengthscales are meaningful (or give one lengthscale per input in the units
@@ -123,6 +141,37 @@ complete run.
   that the network of the 16-protocol library of Section 4.2 written with this API reproduces the paper's objective
   draws (to 2e-8). `validation/` runs the API on the paper's Section 4.2 replicates and compares its regrets with the
   paper's ProtocolUCB records (see [Validation of the protocolucb API](#validation-of-the-protocolucb-api)).
+
+## Validation of the protocolucb API
+
+`src/protocolucb` is a new, general implementation of the paper's model, not the paper's code. Two checks compare
+it with the paper:
+
+1. **Generative model** (`tests/test_api.py`, CPU). The 16-protocol library of Section 4.2 written with the API
+   (`validation/pbw16.py`) has the paper's latent dimension (1,152), and with the same standard-normal draws its
+   network reproduces the paper's objective draws (`draw_pbw16_teacher`) for all 1,024 pairs within 2e-8 (rounding of
+   blockwise versus one-shot Cholesky factorisation).
+2. **Optimisation** (`validation/run_pbw16.py`, `validation/compare_pbw16.py`, GPU). The API was run on replicates
+   0-31 of Section 4.2 (shared maps) with the paper's objective, noise and initial design (regenerated with the
+   paper's code and checked against the published records) and the paper's settings (16,384 particles, 48 pCN
+   steps, ESS fraction 0.65, t = 40). The two implementations use different random numbers inside the particle
+   approximation, so the comparison is statistical (paired over the 32 replicates, 95% bootstrap intervals):
+
+| | t = 24 | t = 40 |
+|---|---|---|
+| Mean protocol-wise regret, API | 0.2992 [0.2440, 0.3556] | 0.2484 [0.1878, 0.3126] |
+| Mean protocol-wise regret, paper's ProtocolUCB | 0.3085 [0.2473, 0.3737] | 0.2452 [0.1946, 0.2991] |
+| API minus paper (paired) | -0.0094 [-0.0450, 0.0279] | 0.0032 [-0.0369, 0.0422] |
+| Joint regret, API | 0.0991 [0.0312, 0.1890] | 0.0713 [0.0283, 0.1262] |
+| Joint regret, paper's ProtocolUCB | 0.0992 [0.0391, 0.1782] | 0.0337 [0.0179, 0.0542] |
+| API minus paper (paired) | -0.0001 [-0.0790, 0.0650] | 0.0376 [-0.0040, 0.0919] |
+
+All paired differences are inconclusive (the intervals contain zero), and the protocol-wise regrets agree closely.
+The joint regret at t = 40 is heavy-tailed: on these 32 replicates the paper's ProtocolUCB had 0.034, lower than
+its mean over all 128 replicates (0.067), while the API's 0.071 is close to that mean. The API took a median of
+4 min per replicate on one H100 NVL or about 10 min on one V100 (the paper's code: 20 min on one V100). The records
+are in `results/api_validation/PB-W16/` and the full comparison (t = 16, 24, 32, 40, and against independent
+GPN-UCB) in `results/api_validation/comparison_PB-W16_32reps.txt`.
 
 ## Repository structure
 

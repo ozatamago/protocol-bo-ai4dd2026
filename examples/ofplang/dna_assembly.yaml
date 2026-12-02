@@ -1,0 +1,104 @@
+# DNA construction in ofplang v0 (https://github.com/kaizu/ofplang): Mix -> assembly -> Electroporation ->
+# Culture (repeated passages) -> Sequencing. The assembly method is a branch on the Bool input use_gibson, and the
+# number of passages is a do_while; protocolucb unrolls them into one protocol per choice.
+spec_version: "0.0"
+features:
+  - node_branch
+  - node_do_while
+types:
+  Plate:
+    domain: object
+processes:
+  Mix:
+    kind: atomic
+    inputs:
+      plate: {type: Plate, phase: data}
+      ratio: {type: Float, phase: data}
+    outputs:
+      plate: {type: Plate, phase: data}
+    objects:
+      map: {outputs.plate: inputs.plate}
+  GoldenGateAssembly:
+    kind: atomic
+    inputs:
+      plate: {type: Plate, phase: data}
+    outputs:
+      plate: {type: Plate, phase: data}
+    objects:
+      map: {outputs.plate: inputs.plate}
+  GibsonAssembly:
+    kind: atomic
+    inputs:
+      plate: {type: Plate, phase: data}
+    outputs:
+      plate: {type: Plate, phase: data}
+    objects:
+      map: {outputs.plate: inputs.plate}
+  Electroporation:
+    kind: atomic
+    inputs:
+      plate: {type: Plate, phase: data}
+      voltage: {type: Float, phase: data}
+    outputs:
+      plate: {type: Plate, phase: data}
+    objects:
+      map: {outputs.plate: inputs.plate}
+  Passage:
+    kind: atomic
+    inputs:
+      plate: {type: Plate, phase: data}
+    outputs:
+      plate: {type: Plate, phase: data}
+      continue: {type: Bool, phase: data}
+    objects:
+      map: {outputs.plate: inputs.plate}
+  Sequencing:
+    kind: atomic
+    inputs:
+      plate: {type: Plate, phase: data}
+    outputs:
+      plate: {type: Plate, phase: data}
+      correct_fraction: {type: Float, phase: data}
+    objects:
+      map: {outputs.plate: inputs.plate}
+  main:
+    kind: composite
+    inputs:
+      plate: {type: Plate, phase: data}
+      ratio: {type: Float, phase: data}
+      voltage: {type: Float, phase: data}
+      use_gibson: {type: Bool, phase: data}
+    outputs:
+      plate: {type: Plate, phase: data}
+      correct_fraction: {type: Float, phase: data}
+    body:
+      nodes:
+        - id: mix
+          process: Mix
+          state: {plate: {from: inputs.plate}}
+          bind: {ratio: {from: inputs.ratio}}
+        - id: assembly
+          kind: branch
+          condition: {from: inputs.use_gibson}
+          args: {plate: {from: mix.plate}}
+          then: {process: GibsonAssembly}
+          else: {process: GoldenGateAssembly}
+          outputs: {plate: {mode: common}}
+        - id: electroporation
+          process: Electroporation
+          state: {plate: {from: assembly.plate}}
+          bind: {voltage: {from: inputs.voltage}}
+        - id: culture
+          kind: do_while
+          process: Passage
+          carry: {plate: {from: electroporation.plate}}
+          condition: {output: continue}
+          max_iterations: {value: 5}
+          outputs: {plate: {mode: carry}}
+        - id: sequencing
+          process: Sequencing
+          state: {plate: {from: culture.plate}}
+      returns:
+        plate: {from: sequencing.plate}
+        correct_fraction: {from: sequencing.correct_fraction}
+entry: main

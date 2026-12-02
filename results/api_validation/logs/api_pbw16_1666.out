@@ -1,0 +1,31 @@
+rep 1: claimed by another job, skipped
+rep 2: claimed by another job, skipped
+rep 3: claimed by another job, skipped
+rep 4: claimed by another job, skipped
+rep 5: claimed by another job, skipped
+rep 6: claimed by another job, skipped
+rep 7: claimed by another job, skipped
+rep 8: claimed by another job, skipped
+rep 9: claimed by another job, skipped
+rep 10: claimed by another job, skipped
+rep 11: claimed by another job, skipped
+rep 12: claimed by another job, skipped
+rep 13: joint regret t=24 0.0002 t=40 0.0002; protocol-wise t=40 0.5306; resamplings 12; 136 s
+rep 14: claimed by another job, skipped
+rep 15: claimed by another job, skipped
+rep 16: joint regret t=24 1.1559 t=40 0.3665; protocol-wise t=40 0.2306; resamplings 29; 254 s
+rep 17: joint regret t=24 0.0069 t=40 0.0069; protocol-wise t=40 0.2046; resamplings 29; 255 s
+rep 18: claimed by another job, skipped
+rep 19: claimed by another job, skipped
+rep 20: joint regret t=24 0.0878 t=40 0.0248; protocol-wise t=40 0.3786; resamplings 25; 227 s
+rep 21: claimed by another job, skipped
+rep 22: joint regret t=24 0.0058 t=40 0.0000; protocol-wise t=40 0.5027; resamplings 24; 220 s
+rep 23: claimed by another job, skipped
+rep 24: claimed by another job, skipped
+rep 25: joint regret t=24 0.0107 t=40 0.0183; protocol-wise t=40 0.1086; resamplings 19; 186 s
+rep 26: joint regret t=24 0.0033 t=40 0.0098; protocol-wise t=40 0.2908; resamplings 25; 222 s
+rep 27: claimed by another job, skipped
+rep 28: claimed by another job, skipped
+rep 29: joint regret t=24 0.0542 t=40 0.0001; protocol-wise t=40 0.3131; resamplings 31; 267 s
+rep 30: claimed by another job, skipped
+rep 31: claimed by another job, skipped
