@@ -1,0 +1,206 @@
+"""Protocols from protocols.io (https://www.protocols.io), structured with Claude.
+
+protocols.io protocols are written for people: numbered steps of text with amounts, durations and temperatures.
+This module turns them into the protocolucb YAML format (``protocolucb.spec``) in three steps:
+
+1. ``fetch_protocol`` downloads a protocol and its steps through the protocols.io API (an access token is needed;
+   https://www.protocols.io/developers), or ``read_protocol`` reads a JSON file saved from the API;
+2. ``structure_protocol`` asks Claude to identify the operations, which operations take the material or result of
+   which, the numeric parameters that can be tuned (with candidate values around the stated ones), and the measured
+   output, and returns a spec (a dict in the protocolucb YAML format, with notes for review). Operation types already
+   used by other protocols can be passed as ``known_types`` so that the same operation gets the same type, which is
+   what lets ProtocolUCB share information between protocols;
+3. ``save_spec`` writes the spec as YAML. **Review and edit it** (operation types, dependencies, candidate values)
+   before loading it with ``protocolucb.load_spec``: the structure is a proposal from a language model.
+
+Calling Claude needs the ``anthropic`` package (``pip install -e ".[llm]"``) and Claude API credentials
+(``ANTHROPIC_API_KEY`` or ``ant auth login``).
+"""
+from __future__ import annotations
+
+import json
+import pathlib
+import urllib.request
+from collections.abc import Mapping, Sequence
+from typing import Any
+
+MODEL = "claude-opus-5-5"
+API = "https://www.protocols.io/api/v4/protocols/{id}"
+
+SYSTEM = """You convert laboratory protocols written for people into a structured description used by a Bayesian \
+optimization method (ProtocolUCB). ProtocolUCB models every operation type with one shared model across all \
+protocols of a library, follows the flow of material and results between operations, and tunes numeric conditions \
+to maximize one measured output.
+
+Rules:
+- Operations: one entry per laboratory operation that changes or measures material (mixing, transfer, incubation, \
+centrifugation, purification, transformation, culture, measurement, ...). Skip pure bookkeeping (labelling, \
+preparing a rack, waiting without conditions, discarding waste). Merge consecutive repetitions of the same operation \
+on the same material into one operation.
+- Types: a short, generic CamelCase name for the kind of operation (e.g. Mix, Incubate, Centrifuge, Electroporate, \
+Culture, MeasureAbsorbance), so that the same operation in different protocols gets the same type. Reuse a name from \
+the known types whenever it fits.
+- Parents: the earlier operations whose material or result this operation directly takes.
+- Conditions: numeric parameters stated in the text that a scientist could reasonably vary (volumes, \
+concentrations, temperatures, durations, speeds, voltages, ratios). Give each a snake_case name, its unit, the \
+stated value, and 3 to 5 candidate values around it within a range that is physically sensible for that step. \
+Attach each condition to the operation it belongs to. Do not invent parameters that the text does not mention.
+- Output: the operation whose result is measured (usually the last measurement). If the protocol has no \
+measurement, choose the operation that produces the final product and say so in the assumptions.
+- Use the step numbers of the source. Record every judgement you were unsure about in assumptions."""
+
+SCHEMA = {
+    "type": "object",
+    "properties": {
+        "name": {"type": "string"},
+        "operations": {"type": "array", "items": {
+            "type": "object",
+            "properties": {
+                "id": {"type": "string"}, "type": {"type": "string"},
+                "parents": {"type": "array", "items": {"type": "string"}},
+                "conditions": {"type": "array", "items": {"type": "string"}},
+                "steps": {"type": "array", "items": {"type": "string"}},
+                "note": {"type": "string"},
+            },
+            "required": ["id", "type", "parents", "conditions", "steps", "note"], "additionalProperties": False}},
+        "output": {"type": "string"},
+        "measured_quantity": {"type": "string"},
+        "conditions": {"type": "array", "items": {
+            "type": "object",
+            "properties": {
+                "name": {"type": "string"}, "unit": {"type": "string"}, "stated_value": {"type": "string"},
+                "candidates": {"type": "array", "items": {"type": "number"}},
+                "step": {"type": "string"}, "reason": {"type": "string"},
+            },
+            "required": ["name", "unit", "stated_value", "candidates", "step", "reason"], "additionalProperties": False}},
+        "assumptions": {"type": "array", "items": {"type": "string"}},
+    },
+    "required": ["name", "operations", "output", "measured_quantity", "conditions", "assumptions"],
+    "additionalProperties": False,
+}
+
+
+# ---------------------------------------------------------------------------------------------- reading protocols
+def fetch_protocol(protocol_id: str | int, token: str) -> dict:
+    """Download a protocol with its steps (protocols.io API v4; step text as Markdown)."""
+    def get(url):
+        req = urllib.request.Request(url, headers={"Authorization": f"Bearer {token}"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return json.loads(r.read().decode())
+
+    base = API.format(id=protocol_id)
+    proto = get(base + "?content_format=markdown")
+    proto = proto.get("payload", proto)
+    if not proto.get("steps"):
+        steps = get(base + "/steps?content_format=markdown")
+        proto["steps"] = steps.get("payload", steps)
+    return proto
+
+
+def read_protocol(path: str | pathlib.Path) -> dict:
+    """Read a protocol saved from the protocols.io API (JSON)."""
+    data = json.loads(pathlib.Path(path).read_text())
+    return data.get("payload", data) if isinstance(data, Mapping) else data
+
+
+def _draft_text(value) -> str:
+    """Plain text of a step: Draft.js JSON (the API default), Markdown or HTML."""
+    if isinstance(value, Mapping):
+        draft = value
+    else:
+        try:
+            draft = json.loads(value)
+        except (TypeError, ValueError):
+            return str(value or "")
+    if isinstance(draft, Mapping) and "blocks" in draft:
+        return "\n".join(b.get("text", "") for b in draft["blocks"])
+    return str(value)
+
+
+def protocol_text(protocol: Mapping[str, Any]) -> str:
+    """The protocol as numbered plain text (title, description, materials, steps with sections and cases)."""
+    lines = [f"Title: {protocol.get('title', '')}"]
+    for key in ("description", "before_start", "materials_text"):
+        if protocol.get(key):
+            lines.append(f"{key.replace('_', ' ').capitalize()}: {_draft_text(protocol[key])}")
+    for i, s in enumerate(protocol.get("steps") or [], start=1):
+        number = s.get("number") or str(i)
+        section = f" [{s['section']}]" if s.get("section") else ""
+        lines.append(f"Step {number}{section}: {_draft_text(s.get('step', ''))}")
+        for c in s.get("cases") or []:
+            lines.append(f"  Case {c.get('title', '')}: {_draft_text(c.get('description', ''))}")
+    return "\n".join(lines)
+
+
+# ---------------------------------------------------------------------------------------------- structuring
+def structure_protocol(protocol: Mapping[str, Any] | str, *, known_types: Sequence[str] = (), client=None,
+                       model: str = MODEL, effort: str = "high") -> dict:
+    """Ask Claude to structure a protocol (protocols.io JSON or plain text); return a spec in the protocolucb YAML
+    format, with the model's notes (``steps``, ``note``, ``reason``, ``assumptions``) kept for review."""
+    if client is None:
+        import anthropic
+
+        client = anthropic.Anthropic()
+    text = protocol if isinstance(protocol, str) else protocol_text(protocol)
+    known = ", ".join(sorted(set(known_types))) or "(none yet)"
+    response = client.beta.messages.create(
+        model=model,
+        max_tokens=16000,
+        betas=["server-side-fallback-2026-07-01"],
+        fallbacks="default",
+        system=SYSTEM,
+        output_config={"effort": effort, "format": {"type": "json_schema", "schema": SCHEMA}},
+        messages=[{"role": "user", "content": f"Known operation types: {known}\n\nProtocol:\n{text}"}],
+    )
+    if response.stop_reason == "refusal":
+        raise RuntimeError(f"Claude declined to structure this protocol: {getattr(response, 'stop_details', None)}")
+    if response.stop_reason == "max_tokens":
+        raise RuntimeError("the structured protocol was cut off (max_tokens); split the protocol and try again")
+    raw = json.loads(next(b.text for b in response.content if b.type == "text"))
+    return to_spec(raw)
+
+
+def to_spec(raw: Mapping[str, Any]) -> dict:
+    """Convert the model's JSON into the protocolucb YAML layout."""
+    ops = []
+    for op in raw["operations"]:
+        entry = {"id": op["id"], "type": op["type"]}
+        if op.get("parents"):
+            entry["parents"] = list(op["parents"])
+        if op.get("conditions"):
+            entry["conditions"] = list(op["conditions"])
+        entry["source_steps"] = list(op.get("steps") or [])
+        if op.get("note"):
+            entry["note"] = op["note"]
+        ops.append(entry)
+    conds = {}
+    for c in raw.get("conditions") or []:
+        conds[c["name"]] = {"unit": c.get("unit", ""), "stated_value": c.get("stated_value", ""),
+                            "candidates": [float(v) for v in c.get("candidates") or []],
+                            "source_step": c.get("step", ""), "reason": c.get("reason", "")}
+    return {"name": raw.get("name") or "protocol", "operations": ops, "output": raw["output"],
+            "measured_quantity": raw.get("measured_quantity", ""), "conditions": conds,
+            "assumptions": list(raw.get("assumptions") or []),
+            "review": "Generated by an LLM from a protocols.io protocol: check operation types, parents, conditions "
+                      "and candidates before use."}
+
+
+def structure_protocols(protocols: Sequence[Mapping[str, Any] | str], **kwargs) -> list[dict]:
+    """Structure several protocols in turn, passing the operation types found so far as ``known_types`` so that the
+    same operation gets the same type in every protocol."""
+    known = list(kwargs.pop("known_types", ()))
+    specs = []
+    for p in protocols:
+        spec = structure_protocol(p, known_types=known, **kwargs)
+        known += [op["type"] for op in spec["operations"] if op["type"] not in known]
+        specs.append(spec)
+    return specs
+
+
+def save_spec(spec: Mapping[str, Any], path: str | pathlib.Path) -> pathlib.Path:
+    import yaml
+
+    path = pathlib.Path(path)
+    path.write_text("# Review before use: generated by an LLM (see 'review' and 'assumptions').\n"
+                    + yaml.safe_dump(dict(spec), sort_keys=False, allow_unicode=True))
+    return path

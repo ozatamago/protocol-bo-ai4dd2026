@@ -1,0 +1,16 @@
+{
+  "refs": {
+    "reagent_tube": {"new": "micro-1.5", "store": {"where": "cold_4"}},
+    "assay_plate": {"new": "96-flat", "discard": true}
+  },
+  "instructions": [
+    {"op": "provision", "resource_id": "rs_buffer", "to": [{"well": "assay_plate/0", "volume": "${buffer_volume}:microliter"}]},
+    {"op": "liquid_handle", "locations": [
+      {"location": "reagent_tube/0", "transports": [{"volume": "-${sample_volume}:microliter"}]},
+      {"location": "assay_plate/0", "transports": [{"volume": "${sample_volume}:microliter"}]}]},
+    {"op": "seal", "object": "assay_plate", "type": "ultra-clear"},
+    {"op": "incubate", "object": "assay_plate", "where": "warm_37", "duration": "${incubation_min}:minute", "shaking": true},
+    {"op": "unseal", "object": "assay_plate"},
+    {"op": "absorbance", "object": "assay_plate", "wells": ["assay_plate/0"], "wavelength": "600:nanometer", "dataref": "od600"}
+  ]
+}

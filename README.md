@@ -17,7 +17,7 @@ pairs.
 
 This repository contains the code that produced the paper's results, the run records it produced, scripts that
 regenerate every experimental number, table and figure of the paper from those records, and **`protocolucb`, a
-Python package to run ProtocolUCB on your own protocols** (written in Python, in the labcode YAML format, or in ofplang v0). Re-runs with the released
+Python package to run ProtocolUCB on your own protocols** (written in Python, labcode YAML, ofplang v0, LabOP, Autoprotocol or protocolucb YAML, or taken from protocols.io). Re-runs with the released
 code reproduce the published records bit for bit ([Verification](#verification-of-the-code-against-the-run-records)).
 
 ## Contents
@@ -95,34 +95,46 @@ best = optimizer.recommend()                                            # larges
 mean, sd = optimizer.posterior_by_protocol()["gibson"]                 # posterior over one protocol's candidates
 ```
 
-**From labcode / ofplang-proto YAML** ([format](https://github.com/kaizu/ofplang-proto/tree/main/samples)):
-operations of the same `type` share one operation map, connections between operations become the graph, protocol
-inputs connected to an operation become its conditions, and the operation connected to the protocol output is the
-terminal one; labware handling (`ServePlate96`, `StoreLabware`) is passed through.
+**From other protocol formats.** Every loader returns a `ProtocolLibrary`; candidate conditions are given per
+protocol (`{protocol: {condition: values}}`, see `grid`). In every format, the same operation type in different
+protocols shares one model, and the graph follows the flow of material: an operation depends on the operations whose
+output it takes and on the last earlier operation that acted on the same container. Operations with neither inputs
+nor conditions are constant and removed; an operation used with different numbers of inputs gets one type per input
+dimension (`name#d`).
+
+| Format | Loader | Operations / types | Conditions | Measured output |
+|---|---|---|---|---|
+| [labcode / ofplang-proto](https://github.com/kaizu/ofplang-proto/tree/main/samples) YAML | `load_labcode` | `operations` (`type`), `connections` | protocol `input`s | the operation connected to `output` |
+| [ofplang v0](https://github.com/kaizu/ofplang) | `load_ofplang` | atomic processes; composite, `map`, `fold` unrolled; `branch` on a Bool input and `do_while` counts give one protocol per choice | numeric entry inputs | the entry process output |
+| [LabOP](https://bioprotocols.github.io/labop) (RDF; `pip install -e ".[labop]"`) | `load_labop` | `CallBehaviorAction` primitives; object flows and containers; bookkeeping primitives passed through | value pins named in `parameters` (`labop_parameters` lists them) | the action feeding the output parameter, or `output` |
+| [Autoprotocol](https://autoprotocol.org) JSON | `load_autoprotocol` | instruction `op`s; containers (`refs`); seal/cover passed through; repeated ops merged | `${name}` placeholders, or field paths in `parameters` | the last measurement, or `output` |
+| protocolucb YAML (`protocolucb.spec`) | `load_spec` | `operations` with `type`, `parents` | `conditions` with candidates | `output` |
+| [protocols.io](https://www.protocols.io) (`pip install -e ".[llm]"`) | `protocolucb.protocolsio` | structured by Claude into the protocolucb YAML format, for review | numeric parameters stated in the steps, with candidates around them | the measurement step |
 
 ```python
-from protocolucb import load_labcode
-library = load_labcode(["golden_gate.yaml", "gibson.yaml", "yeast_assembly.yaml"],
-                       candidates={"golden_gate": grid(cycles=[10, 30, 50], insert_vector_ratio=[1, 3, 5], voltage_kv=[1.5, 1.8, 2.1]),
-                                   ...},
-                       operation_types=[...])
+from protocolucb import load_labop, labop_parameters, load_autoprotocol, grid
+labop_parameters("examples/labop/ludox_protocol.nt")      # numeric value pins you can optimise
+library = load_labop({"ludox": "examples/labop/ludox_protocol.nt"},
+                     {"ludox": grid(water=[50, 100], ludox=[50, 100])},
+                     parameters={"ludox": {"water": "CallBehaviorAction3.amount",
+                                           "ludox": "CallBehaviorAction5.amount"}})
+library = load_autoprotocol(["examples/autoprotocol/od_assay.json"],   # "${incubation_min}:minute" placeholders
+                            {"od_assay": grid(buffer_volume=[50, 100], sample_volume=[5, 10], incubation_min=[30, 60])})
 ```
 
-**From ofplang v0** ([kaizu/ofplang](https://github.com/kaizu/ofplang), the Object-flow Programming Language):
-atomic processes are operation types, the entry composite process is unrolled into a DAG (composite nodes are
-inlined, `map` and `fold` are unrolled over their arrays), and design choices become separate protocols: a `branch`
-on a Bool input of the entry process gives one protocol per arm, and a `do_while` gives one protocol per iteration
-count in `loop_iterations` (its real count depends on results). Branches whose condition comes from a measured
-value need `branch_arms`. Numeric inputs of the entry process are the conditions; an array input `x` is given as
-candidate columns `x[0]`, `x[1]`, .... If the `ofplang` package is installed (`pip install -e ".[ofplang]"`),
-documents are validated first and `$import` is resolved.
+**protocols.io.** Protocols there are written for people, so `protocolucb.protocolsio` asks Claude (Claude Opus 5.5,
+structured JSON output) to propose the operations, their types and dependencies, the tunable numeric parameters with
+candidate values, and the measured output, and writes the proposal as protocolucb YAML. Operation types found in
+earlier protocols are passed to the next one, so the same operation gets the same type across protocols. Review and
+edit the YAML before optimising: it is a model's proposal.
 
 ```python
-from protocolucb import load_ofplang
-library = load_ofplang(["examples/ofplang/dna_assembly.yaml"],
-                       candidates={"dna_assembly": grid(ratio=[1, 3, 5], voltage=[1.5, 1.8, 2.1])},
-                       loop_iterations={"culture": [1, 2]})
-# -> 4 protocols: dna_assembly[use_gibson=True, culture=1], ..., dna_assembly[use_gibson=False, culture=2]
+from protocolucb.protocolsio import fetch_protocol, structure_protocols, save_spec
+from protocolucb import load_spec
+protocols = [fetch_protocol(pid, token=PROTOCOLS_IO_TOKEN) for pid in (12345, 67890)]
+for spec in structure_protocols(protocols):          # needs ANTHROPIC_API_KEY (or ant auth login)
+    save_spec(spec, f"{spec['name']}.yaml")          # -> review and edit these files
+library = load_spec(["protocol_a.yaml", "protocol_b.yaml"])
 ```
 
 See [examples/quickstart.py](examples/quickstart.py), [examples/dna_assembly/](examples/dna_assembly/) and
