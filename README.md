@@ -23,6 +23,7 @@ code reproduce the published records bit for bit ([Verification](#verification-o
 ## Contents
 
 - [Quick start](#quick-start)
+- [One command](#one-command)
 - [Using ProtocolUCB on your own protocols](#using-protocolucb-on-your-own-protocols)
 - [Validation of the protocolucb API](#validation-of-the-protocolucb-api)
 - [Repository structure](#repository-structure)
@@ -49,6 +50,39 @@ bash scripts/reproduce_paper.sh      # every number, table and figure of the pap
 pytest                               # the same, re-runs of the CPU arms compared with the records, API tests (CPU, 2 min)
 python examples/quickstart.py        # ProtocolUCB on three DNA-assembly protocols in labcode format (CPU, 3 min)
 ```
+
+## One command
+
+```bash
+pip install "git+https://github.com/ozatamago/protocol-bo-ai4dd2026"     # add [cuda] on an NVIDIA GPU
+protocolucb golden_gate.yaml gibson.ofplang.yaml ludox.nt od_assay.json --observations results.csv --append
+#   next experiment : gibson  insert_vector_ratio=3  incubation_min=30  voltage_kv=1.8
+#   best so far     : ...
+```
+
+`protocolucb` reads each file in its own format (labcode, ofplang v0, LabOP, Autoprotocol or protocolucb YAML,
+detected from the extension and content; `protocolsio:<id>` structures a protocols.io protocol with Claude), combines
+them into one library (operations of the same type share one model), reads the observations so far from a CSV file
+(`protocol`, one column per condition, `value`), and prints the next experiment and the current best candidate. With
+`--append` it adds the next experiment to the CSV with an empty `value`: run it, fill in the measurement, and run the
+command again. The posterior is recomputed from the CSV with a fixed seed each time, so the same file gives the same
+answer on any computer.
+
+The candidate conditions come from `<file>.conditions.yaml` next to each file (or one `--conditions` file with an
+entry per protocol); for LabOP and Autoprotocol the entry also says which values are the conditions:
+
+```yaml
+# ludox_protocol.conditions.yaml
+conditions: {water_ul: [50, 100, 150], ludox_ul: [50, 100, 150]}     # every combination is a candidate
+parameters: {water_ul: CallBehaviorAction3.amount, ludox_ul: CallBehaviorAction5.amount}
+```
+
+`protocolucb doctor [files]` shows what the computer offers (CPU cores, memory, JAX backend and GPUs) and the settings
+the command would use there (particles, chunk size). The examples in `examples/` all have conditions files, so
+`protocolucb examples/dna_assembly/gibson.yaml examples/ofplang/dna_assembly.yaml examples/labop/ludox_protocol.nt
+examples/autoprotocol/od_assay.json` runs as is (about 5 s on a CPU). Protocols whose measured outputs are different
+quantities can be combined, but the next experiment is chosen by comparing their predicted values, so measure the
+outputs on a common scale when they are to be compared.
 
 ## Using ProtocolUCB on your own protocols
 

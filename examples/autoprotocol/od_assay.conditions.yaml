@@ -1,0 +1,1 @@
+conditions: {buffer_volume: [50, 100], sample_volume: [5, 10, 20], incubation_min: [30, 60]}

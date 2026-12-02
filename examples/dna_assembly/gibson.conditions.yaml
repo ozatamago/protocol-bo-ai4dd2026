@@ -1,0 +1,1 @@
+conditions: {insert_vector_ratio: [1, 3, 5], incubation_min: [15, 30, 60], voltage_kv: [1.5, 1.8, 2.1]}

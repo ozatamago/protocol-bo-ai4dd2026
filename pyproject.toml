@@ -28,6 +28,9 @@ llm = ["anthropic>=2.16"]
 # validation and $import resolution of ofplang v0 documents
 ofplang = ["ofplang @ git+https://github.com/kaizu/ofplang"]
 
+[project.scripts]
+protocolucb = "protocolucb.cli:main"
+
 [project.urls]
 Paper = "https://openreview.net/forum?id=UWMCL1kx7y"
 Repository = "https://github.com/ozatamago/protocol-bo-ai4dd2026"

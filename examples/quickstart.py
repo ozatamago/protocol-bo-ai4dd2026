@@ -37,7 +37,8 @@ operation_types = [
     OperationType("Sequencing", lengthscale=0.5),                               # (culture output) -> measured
 ]
 
-library = load_labcode(sorted(HERE.glob("dna_assembly/*.yaml")), candidates, operation_types)
+library = load_labcode(sorted(p for p in HERE.glob("dna_assembly/*.yaml") if not p.name.endswith(".conditions.yaml")),
+                       candidates, operation_types)
 print(library.summary())
 
 # 3. The laboratory (here: a response surface drawn from the prior, plus measurement noise).

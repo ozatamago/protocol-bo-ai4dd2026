@@ -1,0 +1,2 @@
+conditions: {water_ul: [50, 100, 150], ludox_ul: [50, 100, 150]}
+parameters: {water_ul: CallBehaviorAction3.amount, ludox_ul: CallBehaviorAction5.amount}

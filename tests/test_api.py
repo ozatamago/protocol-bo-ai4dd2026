@@ -57,7 +57,7 @@ def test_duplicate_condition_rows_are_merged():
 def test_labcode_loader():
     candidates = {name: grid(insert_vector_ratio=[1.0, 3.0], **{k: [1.0, 2.0]}, voltage_kv=[1.5, 1.8])
                   for name, k in [("golden_gate", "cycles"), ("gibson", "incubation_min"), ("yeast_assembly", "recovery_h")]}
-    lib = load_labcode(sorted((ROOT / "examples" / "dna_assembly").glob("*.yaml")), candidates)
+    lib = load_labcode(sorted(p for p in (ROOT / "examples" / "dna_assembly").glob("*.yaml") if not p.name.endswith(".conditions.yaml")), candidates)
     p = lib.protocol("gibson")
     assert [n.id for n in p.nodes] == ["mix", "assembly", "electroporation", "culture", "sequencing"]  # labware handling removed
     by_id = {n.id: n for n in p.nodes}

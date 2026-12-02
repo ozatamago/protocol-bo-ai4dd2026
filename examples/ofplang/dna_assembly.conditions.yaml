@@ -1,0 +1,2 @@
+conditions: {ratio: [1, 3, 5], voltage: [1.5, 1.8, 2.1]}
+loop_iterations: {culture: [1, 2]}      # do_while: one protocol per number of passages
