@@ -1,0 +1,43 @@
+== cpu arms Wed Dec  2 12:55:09 PM JST 2026
+wrote /home/yusuke.ozaki/program/cx_bayes/ucb/release_verify/u14_cur/results/u14_comparison/v_cpu_arms/run_config.json
+total tasks=8 families=['TA3', 'TB', 'TA5', 'TC'] arms=['single_fixed', 'single_mle', 'random'] replicates=2 workers=1 gpus_per_worker=1
+launching worker 0: gpus=[0] tasks=8 log=/home/yusuke.ozaki/program/cx_bayes/ucb/release_verify/u14_cur/results/u14_comparison/v_cpu_arms/driver_log_worker0.txt
+all workers finished in 5.22s
+all workers succeeded
+[MATCH] rep_0000.npz (7 arrays); timing arrays differ: 1; config keys differ: ['hyper_source', 'run_name']
+[MATCH] rep_0001.npz (7 arrays); timing arrays differ: 1; config keys differ: ['hyper_source', 'run_name']
+ALL_MATCH
+[MATCH] rep_0000.npz (9 arrays); timing arrays differ: 1; config keys differ: ['run_name']
+[MATCH] rep_0001.npz (9 arrays); timing arrays differ: 1; config keys differ: ['run_name']
+ALL_MATCH
+[MATCH] rep_0000.npz (7 arrays); timing arrays differ: 1; config keys differ: ['run_name']
+[MATCH] rep_0001.npz (7 arrays); timing arrays differ: 1; config keys differ: ['run_name']
+ALL_MATCH
+[MATCH] rep_0000.npz (7 arrays); timing arrays differ: 1; config keys differ: ['hyper_source', 'run_name']
+[MATCH] rep_0001.npz (7 arrays); timing arrays differ: 1; config keys differ: ['hyper_source', 'run_name']
+ALL_MATCH
+[MATCH] rep_0000.npz (9 arrays); timing arrays differ: 1; config keys differ: ['run_name']
+[MATCH] rep_0001.npz (9 arrays); timing arrays differ: 1; config keys differ: ['run_name']
+ALL_MATCH
+[MATCH] rep_0000.npz (7 arrays); timing arrays differ: 1; config keys differ: ['run_name']
+[MATCH] rep_0001.npz (7 arrays); timing arrays differ: 1; config keys differ: ['run_name']
+ALL_MATCH
+[MATCH] rep_0000.npz (7 arrays); timing arrays differ: 1; config keys differ: ['hyper_source', 'run_name']
+[MATCH] rep_0001.npz (7 arrays); timing arrays differ: 1; config keys differ: ['hyper_source', 'run_name']
+ALL_MATCH
+[MATCH] rep_0000.npz (9 arrays); timing arrays differ: 1; config keys differ: ['run_name']
+[MATCH] rep_0001.npz (9 arrays); timing arrays differ: 1; config keys differ: ['run_name']
+ALL_MATCH
+[MATCH] rep_0000.npz (7 arrays); timing arrays differ: 1; config keys differ: ['run_name']
+[MATCH] rep_0001.npz (7 arrays); timing arrays differ: 1; config keys differ: ['run_name']
+ALL_MATCH
+[MATCH] rep_0000.npz (7 arrays); timing arrays differ: 1; config keys differ: ['hyper_source', 'run_name']
+[MATCH] rep_0001.npz (7 arrays); timing arrays differ: 1; config keys differ: ['hyper_source', 'run_name']
+ALL_MATCH
+[MATCH] rep_0000.npz (9 arrays); timing arrays differ: 1; config keys differ: ['run_name']
+[MATCH] rep_0001.npz (9 arrays); timing arrays differ: 1; config keys differ: ['run_name']
+ALL_MATCH
+[MATCH] rep_0000.npz (7 arrays); timing arrays differ: 1; config keys differ: ['run_name']
+[MATCH] rep_0001.npz (7 arrays); timing arrays differ: 1; config keys differ: ['run_name']
+ALL_MATCH
+== done Wed Dec  2 12:55:17 PM JST 2026

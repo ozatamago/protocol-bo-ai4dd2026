@@ -1,0 +1,19 @@
+[worker 3] JAX 0.10.2 backend=gpu gpu_devices=1 CUDA_VISIBLE_DEVICES=3 gpn_arms=['gpn_p32768'] tasks=16
+[worker 3] compiled GPN backend learner=(5, 0.7, 1.0, 0.25) particles=32,768 seconds=0.32
+[worker 3] family=TC rep=0003 seconds=44.98 gpn_p32768:regret=0.0653
+[worker 3] family=TC rep=0011 seconds=39.99 gpn_p32768:regret=0.0192
+[worker 3] family=TC rep=0019 seconds=35.20 gpn_p32768:regret=0.3220
+[worker 3] family=TC rep=0027 seconds=39.94 gpn_p32768:regret=0.0003
+[worker 3] family=TC rep=0035 seconds=44.74 gpn_p32768:regret=0.0010
+[worker 3] family=TC rep=0043 seconds=37.58 gpn_p32768:regret=0.0526
+[worker 3] family=TC rep=0051 seconds=42.33 gpn_p32768:regret=0.1502
+[worker 3] family=TC rep=0059 seconds=39.95 gpn_p32768:regret=0.0012
+[worker 3] family=TC rep=0067 seconds=47.11 gpn_p32768:regret=0.0000
+[worker 3] family=TC rep=0075 seconds=30.46 gpn_p32768:regret=0.0365
+[worker 3] family=TC rep=0083 seconds=42.32 gpn_p32768:regret=0.0012
+[worker 3] family=TC rep=0091 seconds=18.58 gpn_p32768:regret=0.2936
+[worker 3] family=TC rep=0099 seconds=32.86 gpn_p32768:regret=0.0036
+[worker 3] family=TC rep=0107 seconds=44.77 gpn_p32768:regret=0.0018
+[worker 3] family=TC rep=0115 seconds=28.09 gpn_p32768:regret=0.0043
+[worker 3] family=TC rep=0123 seconds=30.48 gpn_p32768:regret=0.3758
+[worker 3] done: 16 replicates in 599.37s

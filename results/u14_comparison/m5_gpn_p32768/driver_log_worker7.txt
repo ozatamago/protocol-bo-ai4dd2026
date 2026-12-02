@@ -1,0 +1,35 @@
+[worker 7] JAX 0.10.2 backend=gpu gpu_devices=1 CUDA_VISIBLE_DEVICES=7 gpn_arms=['gpn_p32768'] tasks=32
+[worker 7] compiled GPN backend particles=32,768 seconds=0.29
+[worker 7] family=TA3 rep=0007 seconds=8.45 gpn_p32768:regret=0.0033
+[worker 7] family=TA3 rep=0015 seconds=8.25 gpn_p32768:regret=0.0000
+[worker 7] family=TA3 rep=0023 seconds=2.71 gpn_p32768:regret=0.0010
+[worker 7] family=TA3 rep=0031 seconds=7.31 gpn_p32768:regret=0.0083
+[worker 7] family=TA3 rep=0039 seconds=6.37 gpn_p32768:regret=0.0358
+[worker 7] family=TA3 rep=0047 seconds=10.94 gpn_p32768:regret=0.0459
+[worker 7] family=TA3 rep=0055 seconds=6.37 gpn_p32768:regret=0.0023
+[worker 7] family=TA3 rep=0063 seconds=8.18 gpn_p32768:regret=0.0485
+[worker 7] family=TA3 rep=0071 seconds=10.95 gpn_p32768:regret=0.0000
+[worker 7] family=TA3 rep=0079 seconds=10.04 gpn_p32768:regret=0.0889
+[worker 7] family=TA3 rep=0087 seconds=10.02 gpn_p32768:regret=0.0173
+[worker 7] family=TA3 rep=0095 seconds=9.12 gpn_p32768:regret=0.0000
+[worker 7] family=TA3 rep=0103 seconds=8.21 gpn_p32768:regret=0.0062
+[worker 7] family=TA3 rep=0111 seconds=7.30 gpn_p32768:regret=0.0567
+[worker 7] family=TA3 rep=0119 seconds=9.13 gpn_p32768:regret=0.0086
+[worker 7] family=TA3 rep=0127 seconds=3.62 gpn_p32768:regret=0.0189
+[worker 7] family=TB rep=0007 seconds=7.28 gpn_p32768:regret=0.0000
+[worker 7] family=TB rep=0015 seconds=11.86 gpn_p32768:regret=0.0000
+[worker 7] family=TB rep=0023 seconds=8.20 gpn_p32768:regret=0.0000
+[worker 7] family=TB rep=0031 seconds=7.28 gpn_p32768:regret=0.0014
+[worker 7] family=TB rep=0039 seconds=4.53 gpn_p32768:regret=0.0011
+[worker 7] family=TB rep=0047 seconds=9.12 gpn_p32768:regret=0.0000
+[worker 7] family=TB rep=0055 seconds=10.95 gpn_p32768:regret=0.1908
+[worker 7] family=TB rep=0063 seconds=9.11 gpn_p32768:regret=0.0000
+[worker 7] family=TB rep=0071 seconds=7.29 gpn_p32768:regret=0.0061
+[worker 7] family=TB rep=0079 seconds=8.20 gpn_p32768:regret=0.1157
+[worker 7] family=TB rep=0087 seconds=9.11 gpn_p32768:regret=0.0000
+[worker 7] family=TB rep=0095 seconds=10.04 gpn_p32768:regret=0.0000
+[worker 7] family=TB rep=0103 seconds=10.93 gpn_p32768:regret=0.0000
+[worker 7] family=TB rep=0111 seconds=6.37 gpn_p32768:regret=0.0075
+[worker 7] family=TB rep=0119 seconds=7.28 gpn_p32768:regret=0.0458
+[worker 7] family=TB rep=0127 seconds=10.02 gpn_p32768:regret=0.0000
+[worker 7] done: 32 replicates in 264.54s

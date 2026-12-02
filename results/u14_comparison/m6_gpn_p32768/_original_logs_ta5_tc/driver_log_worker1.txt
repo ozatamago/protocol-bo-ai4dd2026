@@ -1,0 +1,28 @@
+[worker 1] JAX 0.10.2 backend=gpu gpu_devices=1 CUDA_VISIBLE_DEVICES=1 gpn_arms=['gpn_p32768'] tasks=32
+[worker 1] compiled GPN backend learner=(5, 0.7, 1.0, 0.25) particles=32,768 seconds=0.40
+[worker 1] compiled GPN backend learner=(5, 0.7, 1.0, 0.5) particles=32,768 seconds=0.00
+[worker 1] family=TA5 rep=0001 seconds=13.79 gpn_p32768:regret=0.0044
+[worker 1] family=TA5 rep=0009 seconds=16.24 gpn_p32768:regret=0.0022
+[worker 1] family=TA5 rep=0017 seconds=23.33 gpn_p32768:regret=0.0154
+[worker 1] family=TA5 rep=0025 seconds=30.43 gpn_p32768:regret=0.1791
+[worker 1] family=TA5 rep=0033 seconds=16.20 gpn_p32768:regret=0.0065
+[worker 1] family=TA5 rep=0041 seconds=9.06 gpn_p32768:regret=0.0017
+[worker 1] family=TA5 rep=0049 seconds=16.18 gpn_p32768:regret=0.0153
+[worker 1] family=TA5 rep=0057 seconds=16.17 gpn_p32768:regret=0.0000
+[worker 1] family=TA5 rep=0065 seconds=11.43 gpn_p32768:regret=0.0270
+[worker 1] family=TA5 rep=0073 seconds=30.41 gpn_p32768:regret=0.0000
+[worker 1] family=TA5 rep=0081 seconds=18.56 gpn_p32768:regret=0.0060
+[worker 1] family=TA5 rep=0089 seconds=37.51 gpn_p32768:regret=0.0000
+[worker 1] family=TA5 rep=0097 seconds=32.76 gpn_p32768:regret=0.0000
+[worker 1] family=TA5 rep=0105 seconds=13.81 gpn_p32768:regret=0.0022
+[worker 1] family=TA5 rep=0113 seconds=11.43 gpn_p32768:regret=0.0669
+[worker 1] family=TA5 rep=0121 seconds=32.84 gpn_p32768:regret=0.0439
+[worker 1] family=TC rep=0001 seconds=46.23 gpn_p32768:regret=0.0018
+[worker 1] family=TC rep=0009 seconds=39.98 gpn_p32768:regret=0.0044
+[worker 1] family=TC rep=0017 seconds=20.97 gpn_p32768:regret=0.0385
+[worker 1] family=TC rep=0025 seconds=42.42 gpn_p32768:regret=0.0010
+[worker 1] family=TC rep=0033 seconds=44.74 gpn_p32768:regret=0.0000
+[worker 1] family=TC rep=0041 seconds=44.74 gpn_p32768:regret=0.0018
+[worker 1] family=TC rep=0049 seconds=42.45 gpn_p32768:regret=0.1484
+[worker 1] family=TC rep=0057 seconds=25.72 gpn_p32768:regret=0.0465
+[worker 1] family=TC rep=0065 seconds=44.77 gpn_p32768:regret=0.0228

@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this code or the run records, please cite the paper below."
+title: "Bayesian Optimization of Protocols: code and run records"
+type: software
+license: MIT
+repository-code: "https://github.com/ozatamago/protocol-bo-ai4dd2026"
+authors:
+  - family-names: Ozaki
+    given-names: Yusuke
+  - family-names: Kaizu
+    given-names: Kazunari
+  - family-names: Takahashi
+    given-names: Koichi
+preferred-citation:
+  type: conference-paper
+  title: "Bayesian Optimization of Protocols"
+  authors:
+    - family-names: Ozaki
+      given-names: Yusuke
+    - family-names: Kaizu
+      given-names: Kazunari
+    - family-names: Takahashi
+      given-names: Koichi
+  collection-title: "NeurIPS 2026 Workshop on AI for Drug Discovery: Bridging the Translation Gap"
+  year: 2026
+  url: "https://openreview.net/forum?id=UWMCL1kx7y"

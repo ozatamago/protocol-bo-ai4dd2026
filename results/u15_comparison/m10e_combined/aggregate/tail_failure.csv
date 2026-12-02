@@ -1,0 +1,17 @@
+family,arm,checkpoint_n,n_replicates,tail_failure_rate,threshold
+PB-W16,indep_gpn,20,128,0.34375,0.1
+PB-W16,indep_gpn,24,128,0.2578125,0.1
+PB-W16,indep_single,20,128,0.3515625,0.1
+PB-W16,indep_single,24,128,0.3203125,0.1
+PB-W16,random,20,128,0.3984375,0.1
+PB-W16,random,24,128,0.3828125,0.1
+PB-W16,shared_gpn,20,128,0.28125,0.1
+PB-W16,shared_gpn,24,128,0.21875,0.1
+PB-WIND16,indep_gpn,20,128,0.6015625,0.1
+PB-WIND16,indep_gpn,24,128,0.5625,0.1
+PB-WIND16,indep_single,20,128,0.71875,0.1
+PB-WIND16,indep_single,24,128,0.671875,0.1
+PB-WIND16,random,20,128,0.7421875,0.1
+PB-WIND16,random,24,128,0.7265625,0.1
+PB-WIND16,shared_gpn,20,128,0.6796875,0.1
+PB-WIND16,shared_gpn,24,128,0.6328125,0.1

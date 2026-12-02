@@ -1,0 +1,29 @@
+[worker 0] JAX 0.10.2 backend=gpu gpu_devices=1 CUDA_VISIBLE_DEVICES=0 gpn_arms=['gpn_p32768'] tasks=32
+[worker 0] compiled GPN backend learner=(5, 0.7, 1.0, 0.25) particles=32,768 seconds=0.31
+[worker 0] compiled GPN backend learner=(5, 0.7, 1.0, 0.5) particles=32,768 seconds=0.00
+[worker 0] family=TA5 rep=0000 seconds=25.81 gpn_p32768:regret=0.0040
+[worker 0] family=TA5 rep=0008 seconds=30.50 gpn_p32768:regret=0.0162
+[worker 0] family=TA5 rep=0016 seconds=6.68 gpn_p32768:regret=0.0198
+[worker 0] family=TA5 rep=0024 seconds=25.73 gpn_p32768:regret=0.0000
+[worker 0] family=TA5 rep=0032 seconds=6.68 gpn_p32768:regret=0.0110
+[worker 0] family=TA5 rep=0040 seconds=23.34 gpn_p32768:regret=0.0056
+[worker 0] family=TA5 rep=0048 seconds=40.01 gpn_p32768:regret=0.1134
+[worker 0] family=TA5 rep=0056 seconds=11.46 gpn_p32768:regret=0.0029
+[worker 0] family=TA5 rep=0064 seconds=28.12 gpn_p32768:regret=0.0069
+[worker 0] family=TA5 rep=0072 seconds=16.20 gpn_p32768:regret=0.0158
+[worker 0] family=TA5 rep=0080 seconds=20.97 gpn_p32768:regret=0.0000
+[worker 0] family=TA5 rep=0088 seconds=16.22 gpn_p32768:regret=0.0029
+[worker 0] family=TA5 rep=0096 seconds=9.09 gpn_p32768:regret=0.0000
+[worker 0] family=TA5 rep=0104 seconds=18.58 gpn_p32768:regret=0.0778
+[worker 0] family=TA5 rep=0112 seconds=23.34 gpn_p32768:regret=0.0070
+[worker 0] family=TA5 rep=0120 seconds=18.59 gpn_p32768:regret=0.0383
+[worker 0] family=TC rep=0000 seconds=41.24 gpn_p32768:regret=0.0000
+[worker 0] family=TC rep=0008 seconds=37.56 gpn_p32768:regret=0.0000
+[worker 0] family=TC rep=0016 seconds=42.32 gpn_p32768:regret=0.0000
+[worker 0] family=TC rep=0024 seconds=44.73 gpn_p32768:regret=0.0069
+[worker 0] family=TC rep=0032 seconds=25.69 gpn_p32768:regret=0.1077
+[worker 0] family=TC rep=0040 seconds=37.56 gpn_p32768:regret=0.0000
+[worker 0] family=TC rep=0048 seconds=39.97 gpn_p32768:regret=0.0237
+[worker 0] family=TC rep=0056 seconds=39.96 gpn_p32768:regret=0.0025
+[worker 0] family=TC rep=0064 seconds=39.97 gpn_p32768:regret=0.1653
+[worker 0] family=TC rep=0072 seconds=42.35 gpn_p32768:regret=0.0000

@@ -1,0 +1,134 @@
+[2026-08-23 21:57:26] === STEP 1: determinism check (2 reps, n=40) ===
+wrote /home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_comparison/m10e_determinism/run_config.json
+total tasks=2 families=['PB-W16'] arms=['shared_gpn'] replicates=2 workers=2 gpus_per_worker=1 particles=16384
+launching worker 0: gpus=[0] tasks=1 log=/home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_comparison/m10e_determinism/driver_log_worker0.txt
+launching worker 1: gpus=[1] tasks=1 log=/home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_comparison/m10e_determinism/driver_log_worker1.txt
+all workers finished in 1261.56s
+all workers succeeded
+DETERMINISM rep0000 truth: MATCH
+DETERMINISM rep0000 simple_regret: MATCH
+DETERMINISM rep0000 per_protocol_regret: MATCH
+DETERMINISM rep0000 observed_flat: MATCH
+DETERMINISM rep0001 truth: MATCH
+DETERMINISM rep0001 simple_regret: MATCH
+DETERMINISM rep0001 per_protocol_regret: MATCH
+DETERMINISM rep0001 observed_flat: MATCH
+DETERMINISM_RESULT PASS
+[2026-08-23 22:18:29] determinism PASS
+[2026-08-23 22:18:29] === STEP 2: CPU arms (M=128) ===
+wrote /home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_comparison/m10e_cpu_arms/run_config.json
+total tasks=256 families=['PB-W16', 'PB-WIND16'] arms=['indep_single', 'random'] replicates=128 workers=8 gpus_per_worker=1 particles=16384
+launching worker 0: gpus=[0] tasks=32 log=/home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_comparison/m10e_cpu_arms/driver_log_worker0.txt
+launching worker 1: gpus=[1] tasks=32 log=/home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_comparison/m10e_cpu_arms/driver_log_worker1.txt
+launching worker 2: gpus=[2] tasks=32 log=/home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_comparison/m10e_cpu_arms/driver_log_worker2.txt
+launching worker 3: gpus=[3] tasks=32 log=/home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_comparison/m10e_cpu_arms/driver_log_worker3.txt
+launching worker 4: gpus=[4] tasks=32 log=/home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_comparison/m10e_cpu_arms/driver_log_worker4.txt
+launching worker 5: gpus=[5] tasks=32 log=/home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_comparison/m10e_cpu_arms/driver_log_worker5.txt
+launching worker 6: gpus=[6] tasks=32 log=/home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_comparison/m10e_cpu_arms/driver_log_worker6.txt
+launching worker 7: gpus=[7] tasks=32 log=/home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_comparison/m10e_cpu_arms/driver_log_worker7.txt
+all workers finished in 441.48s
+all workers succeeded
+[2026-08-23 22:25:51] CPU arms done: 512/512
+[2026-08-23 22:25:51] === STEP 3: indep_gpn (M=128, 8 GPUs) ===
+wrote /home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_comparison/m10e_indep_gpn/run_config.json
+total tasks=256 families=['PB-W16', 'PB-WIND16'] arms=['indep_gpn'] replicates=128 workers=8 gpus_per_worker=1 particles=16384
+launching worker 0: gpus=[0] tasks=32 log=/home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_comparison/m10e_indep_gpn/driver_log_worker0.txt
+launching worker 1: gpus=[1] tasks=32 log=/home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_comparison/m10e_indep_gpn/driver_log_worker1.txt
+launching worker 2: gpus=[2] tasks=32 log=/home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_comparison/m10e_indep_gpn/driver_log_worker2.txt
+launching worker 3: gpus=[3] tasks=32 log=/home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_comparison/m10e_indep_gpn/driver_log_worker3.txt
+launching worker 4: gpus=[4] tasks=32 log=/home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_comparison/m10e_indep_gpn/driver_log_worker4.txt
+launching worker 5: gpus=[5] tasks=32 log=/home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_comparison/m10e_indep_gpn/driver_log_worker5.txt
+launching worker 6: gpus=[6] tasks=32 log=/home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_comparison/m10e_indep_gpn/driver_log_worker6.txt
+launching worker 7: gpus=[7] tasks=32 log=/home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_comparison/m10e_indep_gpn/driver_log_worker7.txt
+all workers finished in 5803.52s
+all workers succeeded
+[2026-08-24 00:02:36] indep_gpn done: 256/256
+[2026-08-24 00:02:36] === STEP 4: PB-W16 calibration at n=40 (M=32) ===
+wrote /home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_protocol_bandits/m10e_cal_n40/run_config.json
+total tasks=32 families=['PB-W16'] replicates=32 workers=8 gpus_per_worker=1 particles=16384
+launching worker 0: gpus=[0] tasks=4 log=/home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_protocol_bandits/m10e_cal_n40/driver_log_worker0.txt
+launching worker 1: gpus=[1] tasks=4 log=/home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_protocol_bandits/m10e_cal_n40/driver_log_worker1.txt
+launching worker 2: gpus=[2] tasks=4 log=/home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_protocol_bandits/m10e_cal_n40/driver_log_worker2.txt
+launching worker 3: gpus=[3] tasks=4 log=/home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_protocol_bandits/m10e_cal_n40/driver_log_worker3.txt
+launching worker 4: gpus=[4] tasks=4 log=/home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_protocol_bandits/m10e_cal_n40/driver_log_worker4.txt
+launching worker 5: gpus=[5] tasks=4 log=/home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_protocol_bandits/m10e_cal_n40/driver_log_worker5.txt
+launching worker 6: gpus=[6] tasks=4 log=/home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_protocol_bandits/m10e_cal_n40/driver_log_worker6.txt
+launching worker 7: gpus=[7] tasks=4 log=/home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_protocol_bandits/m10e_cal_n40/driver_log_worker7.txt
+all workers finished in 5184.87s
+all workers succeeded
+loading family=PB-W16 run=m10e_cal_n40 dir=/home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_protocol_bandits/m10e_cal_n40
+  replicates=32 rounds=[8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40] particles=16384 joint_size=1024
+wrote /home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_protocol_bandits/m10e_cal_n40/aggregate/coverage_by_cell.csv
+wrote /home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_protocol_bandits/m10e_cal_n40/aggregate/pit_ks.csv
+wrote /home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_protocol_bandits/m10e_cal_n40/aggregate/pit_pooled_bootstrap.csv
+wrote /home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_protocol_bandits/m10e_cal_n40/aggregate/calibration_curve.csv
+wrote /home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_protocol_bandits/m10e_cal_n40/aggregate/regret_checkpoints.csv
+wrote /home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_protocol_bandits/m10e_cal_n40/aggregate/diagnostics.csv
+wrote /home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_protocol_bandits/m10e_cal_n40/aggregate/best_protocol_identification.csv
+wrote /home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_protocol_bandits/m10e_cal_n40/aggregate/figures/coverage_heatmap_95_PB-W16_m10e_cal_n40.png
+wrote /home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_protocol_bandits/m10e_cal_n40/aggregate/figures/pit_histogram_PB-W16_m10e_cal_n40.png
+wrote /home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_protocol_bandits/m10e_cal_n40/aggregate/figures/calibration_curve_PB-W16.png
+wrote /home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_protocol_bandits/m10e_cal_n40/aggregate/figures/regret_checkpoints_PB-W16.png
+wrote /home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_protocol_bandits/m10e_cal_n40/aggregate/summary.md
+aggregation complete in 94.38s
+CAL_N40 cells=168960 bh_rejected=0 frac=0.00000 acceptance_median=0.440
+CAL_N40_RESULT PASS
+[2026-08-24 01:30:39] calibration PASS
+[2026-08-24 01:30:39] === STEP 5: shared_gpn (M=128, 8 GPUs) ===
+wrote /home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_comparison/m10e_shared_gpn/run_config.json
+total tasks=256 families=['PB-W16', 'PB-WIND16'] arms=['shared_gpn'] replicates=128 workers=8 gpus_per_worker=1 particles=16384
+launching worker 0: gpus=[0] tasks=32 log=/home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_comparison/m10e_shared_gpn/driver_log_worker0.txt
+launching worker 1: gpus=[1] tasks=32 log=/home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_comparison/m10e_shared_gpn/driver_log_worker1.txt
+launching worker 2: gpus=[2] tasks=32 log=/home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_comparison/m10e_shared_gpn/driver_log_worker2.txt
+launching worker 3: gpus=[3] tasks=32 log=/home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_comparison/m10e_shared_gpn/driver_log_worker3.txt
+launching worker 4: gpus=[4] tasks=32 log=/home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_comparison/m10e_shared_gpn/driver_log_worker4.txt
+launching worker 5: gpus=[5] tasks=32 log=/home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_comparison/m10e_shared_gpn/driver_log_worker5.txt
+launching worker 6: gpus=[6] tasks=32 log=/home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_comparison/m10e_shared_gpn/driver_log_worker6.txt
+launching worker 7: gpus=[7] tasks=32 log=/home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_comparison/m10e_shared_gpn/driver_log_worker7.txt
+all workers finished in 39448.37s
+all workers succeeded
+[2026-08-24 12:28:08] shared_gpn done: 256/256
+[2026-08-24 12:28:08] === STEP 6: pool + aggregate ===
+loading family=PB-W16 arm=indep_gpn
+  replicates=128 rounds=[8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40] particles=16384
+loading family=PB-W16 arm=indep_single
+  replicates=128 rounds=[8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40] particles=None
+loading family=PB-W16 arm=random
+  replicates=128 rounds=[8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40] particles=None
+loading family=PB-W16 arm=shared_gpn
+  replicates=128 rounds=[8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40] particles=16384
+  family=PB-W16 n_protocols=16 checkpoints=(16, 20, 24) primary_checkpoints=(20, 24)
+loading family=PB-WIND16 arm=indep_gpn
+  replicates=128 rounds=[8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40] particles=16384
+loading family=PB-WIND16 arm=indep_single
+  replicates=128 rounds=[8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40] particles=None
+loading family=PB-WIND16 arm=random
+  replicates=128 rounds=[8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40] particles=None
+loading family=PB-WIND16 arm=shared_gpn
+  replicates=128 rounds=[8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40] particles=16384
+  family=PB-WIND16 n_protocols=16 checkpoints=(16, 20, 24) primary_checkpoints=(20, 24)
+wrote /home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_comparison/m10e_combined/aggregate/regret_checkpoints.csv
+wrote /home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_comparison/m10e_combined/aggregate/paired_tests.csv
+wrote /home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_comparison/m10e_combined/aggregate/tail_failure.csv
+wrote /home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_comparison/m10e_combined/aggregate/best_protocol_rate.csv
+wrote /home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_comparison/m10e_combined/aggregate/transfer_probe.csv
+wrote /home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_comparison/m10e_combined/aggregate/wallclock_curves.csv
+wrote /home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_comparison/m10e_combined/aggregate/figures/regret_checkpoints_PB-W16.png
+wrote /home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_comparison/m10e_combined/aggregate/figures/wallclock_PB-W16.png
+wrote /home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_comparison/m10e_combined/aggregate/figures/paired_tests_PB-W16_n20.png
+wrote /home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_comparison/m10e_combined/aggregate/figures/paired_tests_PB-W16_n24.png
+wrote /home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_comparison/m10e_combined/aggregate/figures/regret_checkpoints_PB-WIND16.png
+wrote /home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_comparison/m10e_combined/aggregate/figures/wallclock_PB-WIND16.png
+wrote /home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_comparison/m10e_combined/aggregate/figures/paired_tests_PB-WIND16_n20.png
+wrote /home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_comparison/m10e_combined/aggregate/figures/paired_tests_PB-WIND16_n24.png
+wrote /home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_comparison/m10e_combined/aggregate/summary.md
+aggregation complete in 7.20s
+[2026-08-24 12:28:17] count PB-W16/shared_gpn = 128
+[2026-08-24 12:28:17] count PB-W16/indep_gpn = 128
+[2026-08-24 12:28:17] count PB-W16/indep_single = 128
+[2026-08-24 12:28:17] count PB-W16/random = 128
+[2026-08-24 12:28:17] count PB-WIND16/shared_gpn = 128
+[2026-08-24 12:28:17] count PB-WIND16/indep_gpn = 128
+[2026-08-24 12:28:17] count PB-WIND16/indep_single = 128
+[2026-08-24 12:28:17] count PB-WIND16/random = 128
+[2026-08-24 12:28:17] finished

@@ -1,0 +1,20 @@
+== shared_gpn PB-WIND16 rep0 + PB-W16 rep1 Wed Dec  2 01:04:16 PM JST 2026
+wrote /home/yusuke.ozaki/program/cx_bayes/ucb/release_verify/u15_candA/results/u15_comparison/v_shared_gpn_wind_b/run_config.json
+total tasks=1 families=['PB-WIND16'] arms=['shared_gpn'] replicates=1 workers=1 gpus_per_worker=1 particles=16384
+launching worker 0: gpus=[0] tasks=1 log=/home/yusuke.ozaki/program/cx_bayes/ucb/release_verify/u15_candA/results/u15_comparison/v_shared_gpn_wind_b/driver_log_worker0.txt
+all workers finished in 302.09s
+all workers succeeded
+[DIFFERS] rep_0000.npz (21 arrays); timing arrays differ: 1; extra arrays in rerun: 7; config keys differ: ['adaptive_checkpoint_offsets', 'grid_indices', 'run_name', 'warmup_batch_size']
+     mean_probe_n16: max|diff|=1.110e-16
+     mean_snapshot: max|diff|=2.220e-16
+SOME_DIFFER
+wrote /home/yusuke.ozaki/program/cx_bayes/ucb/release_verify/u15_candA/results/u15_comparison/v_shared_gpn_r1_b/run_config.json
+total tasks=1 families=['PB-W16'] arms=['shared_gpn'] replicates=1 workers=1 gpus_per_worker=1 particles=16384
+launching worker 0: gpus=[0] tasks=1 log=/home/yusuke.ozaki/program/cx_bayes/ucb/release_verify/u15_candA/results/u15_comparison/v_shared_gpn_r1_b/driver_log_worker0.txt
+all workers finished in 343.62s
+all workers succeeded
+[DIFFERS] rep_0001.npz (21 arrays); timing arrays differ: 1; extra arrays in rerun: 7; config keys differ: ['adaptive_checkpoint_offsets', 'grid_indices', 'run_name', 'warmup_batch_size']
+     mean_probe_n16: max|diff|=2.220e-16
+     mean_snapshot: max|diff|=2.220e-16
+SOME_DIFFER
+== done Wed Dec  2 01:15:03 PM JST 2026

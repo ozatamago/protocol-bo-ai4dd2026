@@ -1,0 +1,35 @@
+[worker 1] JAX 0.10.2 backend=gpu gpu_devices=1 CUDA_VISIBLE_DEVICES=1 gpn_arms=['indep_gpn'] particles=16384 tasks=32
+[worker 1] compiled indep_gpn backend n_protocols=16 particles=16,384 pcn_mode=segment-blocked seconds=0.36
+[worker 1] family=PB-W16 rep=0001 seconds=163.15 indep_gpn:regret=0.0733
+[worker 1] family=PB-W16 rep=0009 seconds=149.13 indep_gpn:regret=0.0003
+[worker 1] family=PB-W16 rep=0017 seconds=138.92 indep_gpn:regret=0.0109
+[worker 1] family=PB-W16 rep=0025 seconds=148.81 indep_gpn:regret=0.0018
+[worker 1] family=PB-W16 rep=0033 seconds=148.90 indep_gpn:regret=0.6285
+[worker 1] family=PB-W16 rep=0041 seconds=148.80 indep_gpn:regret=0.0024
+[worker 1] family=PB-W16 rep=0049 seconds=118.47 indep_gpn:regret=0.0047
+[worker 1] family=PB-W16 rep=0057 seconds=169.08 indep_gpn:regret=0.0071
+[worker 1] family=PB-W16 rep=0065 seconds=189.40 indep_gpn:regret=0.0642
+[worker 1] family=PB-W16 rep=0073 seconds=169.16 indep_gpn:regret=0.0000
+[worker 1] family=PB-W16 rep=0081 seconds=138.88 indep_gpn:regret=0.0000
+[worker 1] family=PB-W16 rep=0089 seconds=148.91 indep_gpn:regret=0.0155
+[worker 1] family=PB-W16 rep=0097 seconds=199.63 indep_gpn:regret=0.1092
+[worker 1] family=PB-W16 rep=0105 seconds=179.18 indep_gpn:regret=0.4180
+[worker 1] family=PB-W16 rep=0113 seconds=209.77 indep_gpn:regret=0.0617
+[worker 1] family=PB-W16 rep=0121 seconds=159.19 indep_gpn:regret=0.0155
+[worker 1] family=PB-WIND16 rep=0001 seconds=169.02 indep_gpn:regret=0.3128
+[worker 1] family=PB-WIND16 rep=0009 seconds=158.90 indep_gpn:regret=0.1651
+[worker 1] family=PB-WIND16 rep=0017 seconds=128.50 indep_gpn:regret=0.6603
+[worker 1] family=PB-WIND16 rep=0025 seconds=189.32 indep_gpn:regret=0.0000
+[worker 1] family=PB-WIND16 rep=0033 seconds=158.87 indep_gpn:regret=0.0031
+[worker 1] family=PB-WIND16 rep=0041 seconds=189.32 indep_gpn:regret=0.9319
+[worker 1] family=PB-WIND16 rep=0049 seconds=169.11 indep_gpn:regret=0.4217
+[worker 1] family=PB-WIND16 rep=0057 seconds=188.92 indep_gpn:regret=0.0037
+[worker 1] family=PB-WIND16 rep=0065 seconds=148.77 indep_gpn:regret=0.0007
+[worker 1] family=PB-WIND16 rep=0073 seconds=169.15 indep_gpn:regret=0.1881
+[worker 1] family=PB-WIND16 rep=0081 seconds=148.82 indep_gpn:regret=0.0010
+[worker 1] family=PB-WIND16 rep=0089 seconds=77.87 indep_gpn:regret=0.0011
+[worker 1] family=PB-WIND16 rep=0097 seconds=199.47 indep_gpn:regret=0.0929
+[worker 1] family=PB-WIND16 rep=0105 seconds=88.00 indep_gpn:regret=0.0590
+[worker 1] family=PB-WIND16 rep=0113 seconds=199.44 indep_gpn:regret=0.0068
+[worker 1] family=PB-WIND16 rep=0121 seconds=128.50 indep_gpn:regret=0.0021
+[worker 1] done: 32 replicates in 5091.35s

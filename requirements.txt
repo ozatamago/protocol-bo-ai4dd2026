@@ -1,0 +1,8 @@
+# Versions with which the reruns of 2026-12-02 reproduced the published run records bit for bit
+# (Python 3.12.9). The GPU runs use the CUDA 12 build of JAX: pip install "jax[cuda12]==0.10.2".
+numpy==2.5.0
+scipy==1.18.0
+matplotlib==3.11.0
+pillow==12.2.0
+jax==0.10.2
+jaxlib==0.10.2

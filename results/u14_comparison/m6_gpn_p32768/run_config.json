@@ -1,0 +1,670 @@
+{
+  "run_name": "m6_gpn_p32768",
+  "created_utc": "2026-08-19T23:53:43Z",
+  "host": "dgx1",
+  "script": "/home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/experiments/u14_compare.py",
+  "cli_args": {
+    "families": [
+      "TC"
+    ],
+    "arms": [
+      "gpn_p32768"
+    ],
+    "replicates": 128,
+    "replicate_start": 0,
+    "workers": 8,
+    "gpus_per_worker": 1,
+    "run_name": "m6_gpn_p32768",
+    "total_observations": 20,
+    "fixed_hypers_json": [],
+    "grid_source_json": "/home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u10_gpn_ucb_initial_design/u10_gpn_ucb_initial_design.json",
+    "ess_fraction": 0.65,
+    "pcn_steps": 48,
+    "pcn_beta": 0.3,
+    "noise_std": 0.1,
+    "kernel_jitter": 1e-08,
+    "allow_large_local_particles": false
+  },
+  "n0": 4,
+  "family_registry": {
+    "TA3": {
+      "family_index": 72,
+      "teacher_kind": "deep",
+      "depth": 3,
+      "teacher": {
+        "amplitude": 0.7,
+        "layer1_lengthscale": 1.0,
+        "inner_lengthscale": 0.5
+      },
+      "gpn_learner": {
+        "depth": 3,
+        "amplitude": 0.7,
+        "layer1_lengthscale": 1.0,
+        "inner_lengthscale": 0.5
+      }
+    },
+    "TB": {
+      "family_index": 81,
+      "teacher_kind": "single_rbf",
+      "teacher": {
+        "amplitude": 0.7,
+        "lengthscale": 0.5
+      },
+      "gpn_learner": {
+        "depth": 3,
+        "amplitude": 0.7,
+        "layer1_lengthscale": 1.0,
+        "inner_lengthscale": 0.5
+      }
+    },
+    "TA5": {
+      "family_index": 73,
+      "teacher_kind": "deep",
+      "depth": 5,
+      "teacher": {
+        "amplitude": 0.7,
+        "layer1_lengthscale": 1.0,
+        "inner_lengthscale": 0.5
+      },
+      "gpn_learner": {
+        "depth": 5,
+        "amplitude": 0.7,
+        "layer1_lengthscale": 1.0,
+        "inner_lengthscale": 0.5
+      }
+    },
+    "TC": {
+      "family_index": 82,
+      "teacher_kind": "deep",
+      "depth": 5,
+      "teacher": {
+        "amplitude": 0.7,
+        "layer1_lengthscale": 1.0,
+        "inner_lengthscale": 0.25
+      },
+      "gpn_learner": {
+        "depth": 5,
+        "amplitude": 0.7,
+        "layer1_lengthscale": 1.0,
+        "inner_lengthscale": 0.25
+      }
+    }
+  },
+  "gpn_arm_particles": {
+    "gpn_p4096": 4096,
+    "gpn_p32768": 32768,
+    "gpn_p262144": 262144
+  },
+  "gpn_learners": {
+    "TC": {
+      "depth": 5,
+      "amplitude": 0.7,
+      "layer1_lengthscale": 1.0,
+      "inner_lengthscale": 0.25
+    }
+  },
+  "five_starts": [
+    [
+      0.3,
+      0.25
+    ],
+    [
+      0.3,
+      1.0
+    ],
+    [
+      0.7,
+      0.5
+    ],
+    [
+      1.5,
+      0.25
+    ],
+    [
+      1.5,
+      1.0
+    ]
+  ],
+  "seed_protocol": "teacher_seed = 41000000 + 100000*family_index + 10*replicate; noise_seed = teacher_seed + 1; inference_seed = teacher_seed + 2 (byte-identical to U13's amended formula).",
+  "visible_gpu_ids": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "total_tasks": 128,
+  "tasks_per_worker": {
+    "0": [
+      [
+        "TC",
+        0
+      ],
+      [
+        "TC",
+        8
+      ],
+      [
+        "TC",
+        16
+      ],
+      [
+        "TC",
+        24
+      ],
+      [
+        "TC",
+        32
+      ],
+      [
+        "TC",
+        40
+      ],
+      [
+        "TC",
+        48
+      ],
+      [
+        "TC",
+        56
+      ],
+      [
+        "TC",
+        64
+      ],
+      [
+        "TC",
+        72
+      ],
+      [
+        "TC",
+        80
+      ],
+      [
+        "TC",
+        88
+      ],
+      [
+        "TC",
+        96
+      ],
+      [
+        "TC",
+        104
+      ],
+      [
+        "TC",
+        112
+      ],
+      [
+        "TC",
+        120
+      ]
+    ],
+    "1": [
+      [
+        "TC",
+        1
+      ],
+      [
+        "TC",
+        9
+      ],
+      [
+        "TC",
+        17
+      ],
+      [
+        "TC",
+        25
+      ],
+      [
+        "TC",
+        33
+      ],
+      [
+        "TC",
+        41
+      ],
+      [
+        "TC",
+        49
+      ],
+      [
+        "TC",
+        57
+      ],
+      [
+        "TC",
+        65
+      ],
+      [
+        "TC",
+        73
+      ],
+      [
+        "TC",
+        81
+      ],
+      [
+        "TC",
+        89
+      ],
+      [
+        "TC",
+        97
+      ],
+      [
+        "TC",
+        105
+      ],
+      [
+        "TC",
+        113
+      ],
+      [
+        "TC",
+        121
+      ]
+    ],
+    "2": [
+      [
+        "TC",
+        2
+      ],
+      [
+        "TC",
+        10
+      ],
+      [
+        "TC",
+        18
+      ],
+      [
+        "TC",
+        26
+      ],
+      [
+        "TC",
+        34
+      ],
+      [
+        "TC",
+        42
+      ],
+      [
+        "TC",
+        50
+      ],
+      [
+        "TC",
+        58
+      ],
+      [
+        "TC",
+        66
+      ],
+      [
+        "TC",
+        74
+      ],
+      [
+        "TC",
+        82
+      ],
+      [
+        "TC",
+        90
+      ],
+      [
+        "TC",
+        98
+      ],
+      [
+        "TC",
+        106
+      ],
+      [
+        "TC",
+        114
+      ],
+      [
+        "TC",
+        122
+      ]
+    ],
+    "3": [
+      [
+        "TC",
+        3
+      ],
+      [
+        "TC",
+        11
+      ],
+      [
+        "TC",
+        19
+      ],
+      [
+        "TC",
+        27
+      ],
+      [
+        "TC",
+        35
+      ],
+      [
+        "TC",
+        43
+      ],
+      [
+        "TC",
+        51
+      ],
+      [
+        "TC",
+        59
+      ],
+      [
+        "TC",
+        67
+      ],
+      [
+        "TC",
+        75
+      ],
+      [
+        "TC",
+        83
+      ],
+      [
+        "TC",
+        91
+      ],
+      [
+        "TC",
+        99
+      ],
+      [
+        "TC",
+        107
+      ],
+      [
+        "TC",
+        115
+      ],
+      [
+        "TC",
+        123
+      ]
+    ],
+    "4": [
+      [
+        "TC",
+        4
+      ],
+      [
+        "TC",
+        12
+      ],
+      [
+        "TC",
+        20
+      ],
+      [
+        "TC",
+        28
+      ],
+      [
+        "TC",
+        36
+      ],
+      [
+        "TC",
+        44
+      ],
+      [
+        "TC",
+        52
+      ],
+      [
+        "TC",
+        60
+      ],
+      [
+        "TC",
+        68
+      ],
+      [
+        "TC",
+        76
+      ],
+      [
+        "TC",
+        84
+      ],
+      [
+        "TC",
+        92
+      ],
+      [
+        "TC",
+        100
+      ],
+      [
+        "TC",
+        108
+      ],
+      [
+        "TC",
+        116
+      ],
+      [
+        "TC",
+        124
+      ]
+    ],
+    "5": [
+      [
+        "TC",
+        5
+      ],
+      [
+        "TC",
+        13
+      ],
+      [
+        "TC",
+        21
+      ],
+      [
+        "TC",
+        29
+      ],
+      [
+        "TC",
+        37
+      ],
+      [
+        "TC",
+        45
+      ],
+      [
+        "TC",
+        53
+      ],
+      [
+        "TC",
+        61
+      ],
+      [
+        "TC",
+        69
+      ],
+      [
+        "TC",
+        77
+      ],
+      [
+        "TC",
+        85
+      ],
+      [
+        "TC",
+        93
+      ],
+      [
+        "TC",
+        101
+      ],
+      [
+        "TC",
+        109
+      ],
+      [
+        "TC",
+        117
+      ],
+      [
+        "TC",
+        125
+      ]
+    ],
+    "6": [
+      [
+        "TC",
+        6
+      ],
+      [
+        "TC",
+        14
+      ],
+      [
+        "TC",
+        22
+      ],
+      [
+        "TC",
+        30
+      ],
+      [
+        "TC",
+        38
+      ],
+      [
+        "TC",
+        46
+      ],
+      [
+        "TC",
+        54
+      ],
+      [
+        "TC",
+        62
+      ],
+      [
+        "TC",
+        70
+      ],
+      [
+        "TC",
+        78
+      ],
+      [
+        "TC",
+        86
+      ],
+      [
+        "TC",
+        94
+      ],
+      [
+        "TC",
+        102
+      ],
+      [
+        "TC",
+        110
+      ],
+      [
+        "TC",
+        118
+      ],
+      [
+        "TC",
+        126
+      ]
+    ],
+    "7": [
+      [
+        "TC",
+        7
+      ],
+      [
+        "TC",
+        15
+      ],
+      [
+        "TC",
+        23
+      ],
+      [
+        "TC",
+        31
+      ],
+      [
+        "TC",
+        39
+      ],
+      [
+        "TC",
+        47
+      ],
+      [
+        "TC",
+        55
+      ],
+      [
+        "TC",
+        63
+      ],
+      [
+        "TC",
+        71
+      ],
+      [
+        "TC",
+        79
+      ],
+      [
+        "TC",
+        87
+      ],
+      [
+        "TC",
+        95
+      ],
+      [
+        "TC",
+        103
+      ],
+      [
+        "TC",
+        111
+      ],
+      [
+        "TC",
+        119
+      ],
+      [
+        "TC",
+        127
+      ]
+    ]
+  }
+}

@@ -1,0 +1,4 @@
+[worker 1] JAX 0.10.2 backend=gpu gpu_devices=1 CUDA_VISIBLE_DEVICES=1 gpn_arms=['shared_gpn'] particles=16384 tasks=1
+[worker 1] compiled shared_gpn backend n_l1_types=2 n_l2_types=8 protocol_order=l1_major particles=16,384 pcn_mode=segment-blocked seconds=0.39
+[worker 1] family=PB-W16 rep=0001 seconds=1257.94 shared_gpn:regret=0.0070
+[worker 1] done: 1 replicates in 1257.94s

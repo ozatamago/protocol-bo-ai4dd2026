@@ -1,0 +1,36 @@
+[worker 6] CPU-only worker (no gpn_* arm requested) tasks=32
+/home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/experiments/u11_exact_gpn_ucb_initial_design.py:108: RuntimeWarning: overflow encountered in square
+  return amplitude**2 * np.exp(-0.5 * (difference / lengthscale) ** 2)
+[worker 6] family=TA3 rep=0006 seconds=8.46 single_fixed:regret=0.0268 single_mle:regret=0.6794 random:regret=0.7077
+[worker 6] family=TA3 rep=0014 seconds=6.01 single_fixed:regret=0.0000 single_mle:regret=0.0000 random:regret=0.2647
+[worker 6] family=TA3 rep=0022 seconds=9.76 single_fixed:regret=0.0099 single_mle:regret=0.0099 random:regret=0.0055
+[worker 6] family=TA3 rep=0030 seconds=7.39 single_fixed:regret=0.0010 single_mle:regret=0.0010 random:regret=0.0004
+[worker 6] family=TA3 rep=0038 seconds=18.41 single_fixed:regret=0.0305 single_mle:regret=0.0008 random:regret=0.0284
+[worker 6] family=TA3 rep=0046 seconds=8.11 single_fixed:regret=0.0131 single_mle:regret=0.0131 random:regret=0.0866
+[worker 6] family=TA3 rep=0054 seconds=6.17 single_fixed:regret=0.0019 single_mle:regret=0.0005 random:regret=0.0111
+[worker 6] family=TA3 rep=0062 seconds=8.71 single_fixed:regret=0.0316 single_mle:regret=0.0252 random:regret=0.0518
+[worker 6] family=TA3 rep=0070 seconds=6.82 single_fixed:regret=0.0000 single_mle:regret=0.0000 random:regret=0.0000
+[worker 6] family=TA3 rep=0078 seconds=6.42 single_fixed:regret=0.0352 single_mle:regret=0.0352 random:regret=0.0188
+[worker 6] family=TA3 rep=0086 seconds=9.21 single_fixed:regret=0.0380 single_mle:regret=0.0380 random:regret=0.0219
+[worker 6] family=TA3 rep=0094 seconds=7.27 single_fixed:regret=0.1278 single_mle:regret=0.1278 random:regret=0.0624
+[worker 6] family=TA3 rep=0102 seconds=7.43 single_fixed:regret=0.0000 single_mle:regret=0.4259 random:regret=0.0871
+[worker 6] family=TA3 rep=0110 seconds=5.16 single_fixed:regret=0.0095 single_mle:regret=0.0271 random:regret=0.0028
+[worker 6] family=TA3 rep=0118 seconds=13.62 single_fixed:regret=0.1854 single_mle:regret=0.0893 random:regret=0.1555
+[worker 6] family=TA3 rep=0126 seconds=7.33 single_fixed:regret=0.0000 single_mle:regret=0.0000 random:regret=0.0101
+[worker 6] family=TB rep=0006 seconds=5.92 single_fixed:regret=0.0000 single_mle:regret=0.0000 random:regret=0.0000
+[worker 6] family=TB rep=0014 seconds=6.05 single_fixed:regret=0.0089 single_mle:regret=0.0089 random:regret=0.4570
+[worker 6] family=TB rep=0022 seconds=7.06 single_fixed:regret=0.0000 single_mle:regret=0.0000 random:regret=0.4405
+[worker 6] family=TB rep=0030 seconds=6.42 single_fixed:regret=0.0000 single_mle:regret=0.0000 random:regret=0.4496
+[worker 6] family=TB rep=0038 seconds=6.17 single_fixed:regret=0.0000 single_mle:regret=0.0000 random:regret=0.1364
+[worker 6] family=TB rep=0046 seconds=6.04 single_fixed:regret=0.0065 single_mle:regret=0.0065 random:regret=0.1344
+[worker 6] family=TB rep=0054 seconds=7.57 single_fixed:regret=0.0000 single_mle:regret=0.0815 random:regret=0.0661
+[worker 6] family=TB rep=0062 seconds=6.20 single_fixed:regret=0.0000 single_mle:regret=0.0000 random:regret=0.5035
+[worker 6] family=TB rep=0070 seconds=6.91 single_fixed:regret=0.0000 single_mle:regret=0.0000 random:regret=0.3345
+[worker 6] family=TB rep=0078 seconds=6.71 single_fixed:regret=0.0000 single_mle:regret=0.0000 random:regret=0.1904
+[worker 6] family=TB rep=0086 seconds=7.23 single_fixed:regret=0.0009 single_mle:regret=0.0000 random:regret=0.0021
+[worker 6] family=TB rep=0094 seconds=6.73 single_fixed:regret=0.0000 single_mle:regret=0.0000 random:regret=0.3625
+[worker 6] family=TB rep=0102 seconds=6.36 single_fixed:regret=0.0000 single_mle:regret=0.0109 random:regret=0.1077
+[worker 6] family=TB rep=0110 seconds=7.11 single_fixed:regret=0.0000 single_mle:regret=0.0000 random:regret=1.0480
+[worker 6] family=TB rep=0118 seconds=6.79 single_fixed:regret=0.0000 single_mle:regret=0.0000 random:regret=0.0000
+[worker 6] family=TB rep=0126 seconds=6.52 single_fixed:regret=0.1322 single_mle:regret=0.0000 random:regret=0.0771
+[worker 6] done: 32 replicates in 242.04s

@@ -1,0 +1,42 @@
+[worker 1] CPU-only worker (no gpn_* arm requested) tasks=32
+[worker 1] family=TA5 rep=0001 seconds=10.25 single_fixed:regret=0.0044 single_mle:regret=0.0044 random:regret=0.0085
+[worker 1] family=TA5 rep=0009 seconds=7.21 single_fixed:regret=0.0122 single_mle:regret=0.0122 random:regret=0.0060
+[worker 1] family=TA5 rep=0017 seconds=8.12 single_fixed:regret=0.0000 single_mle:regret=0.0006 random:regret=0.0006
+[worker 1] family=TA5 rep=0025 seconds=5.26 single_fixed:regret=0.1791 single_mle:regret=0.1791 random:regret=0.0000
+[worker 1] family=TA5 rep=0033 seconds=13.07 single_fixed:regret=0.0105 single_mle:regret=0.0148 random:regret=0.0241
+[worker 1] family=TA5 rep=0041 seconds=9.58 single_fixed:regret=0.0017 single_mle:regret=0.0168 random:regret=0.0141
+[worker 1] family=TA5 rep=0049 seconds=6.73 single_fixed:regret=0.0050 single_mle:regret=0.0050 random:regret=0.0050
+[worker 1] family=TA5 rep=0057 seconds=8.60 single_fixed:regret=0.0000 single_mle:regret=0.0025 random:regret=0.0012
+/home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/experiments/u11_exact_gpn_ucb_initial_design.py:108: RuntimeWarning: divide by zero encountered in divide
+  return amplitude**2 * np.exp(-0.5 * (difference / lengthscale) ** 2)
+/home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/experiments/u11_exact_gpn_ucb_initial_design.py:108: RuntimeWarning: invalid value encountered in divide
+  return amplitude**2 * np.exp(-0.5 * (difference / lengthscale) ** 2)
+/home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/experiments/u11_exact_gpn_ucb_initial_design.py:108: RuntimeWarning: overflow encountered in divide
+  return amplitude**2 * np.exp(-0.5 * (difference / lengthscale) ** 2)
+[worker 1] family=TA5 rep=0065 seconds=15.22 single_fixed:regret=0.0022 single_mle:regret=0.0124 random:regret=0.0049
+[worker 1] family=TA5 rep=0073 seconds=7.12 single_fixed:regret=0.0077 single_mle:regret=0.0027 random:regret=0.0067
+[worker 1] family=TA5 rep=0081 seconds=14.50 single_fixed:regret=0.0000 single_mle:regret=0.0000 random:regret=0.0442
+[worker 1] family=TA5 rep=0089 seconds=5.41 single_fixed:regret=0.1408 single_mle:regret=0.0270 random:regret=0.1988
+[worker 1] family=TA5 rep=0097 seconds=8.09 single_fixed:regret=0.3563 single_mle:regret=0.0000 random:regret=0.0000
+/home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/experiments/u11_exact_gpn_ucb_initial_design.py:108: RuntimeWarning: overflow encountered in square
+  return amplitude**2 * np.exp(-0.5 * (difference / lengthscale) ** 2)
+[worker 1] family=TA5 rep=0105 seconds=8.41 single_fixed:regret=0.0022 single_mle:regret=0.0002 random:regret=0.0022
+[worker 1] family=TA5 rep=0113 seconds=10.85 single_fixed:regret=0.0669 single_mle:regret=0.0669 random:regret=0.0658
+[worker 1] family=TA5 rep=0121 seconds=8.05 single_fixed:regret=0.0686 single_mle:regret=0.0000 random:regret=0.0893
+[worker 1] family=TC rep=0001 seconds=7.59 single_fixed:regret=0.0117 single_mle:regret=0.1194 random:regret=0.0018
+[worker 1] family=TC rep=0009 seconds=8.71 single_fixed:regret=0.0044 single_mle:regret=0.0044 random:regret=0.6447
+[worker 1] family=TC rep=0017 seconds=5.61 single_fixed:regret=0.0045 single_mle:regret=0.0212 random:regret=0.0673
+[worker 1] family=TC rep=0025 seconds=6.98 single_fixed:regret=0.0000 single_mle:regret=0.0032 random:regret=0.0517
+[worker 1] family=TC rep=0033 seconds=6.23 single_fixed:regret=0.0000 single_mle:regret=0.0000 random:regret=0.1474
+[worker 1] family=TC rep=0041 seconds=5.93 single_fixed:regret=0.0018 single_mle:regret=0.9454 random:regret=0.0000
+[worker 1] family=TC rep=0049 seconds=10.46 single_fixed:regret=0.0000 single_mle:regret=0.0403 random:regret=0.0403
+[worker 1] family=TC rep=0057 seconds=8.56 single_fixed:regret=0.0606 single_mle:regret=0.0465 random:regret=0.0989
+[worker 1] family=TC rep=0065 seconds=9.02 single_fixed:regret=0.0228 single_mle:regret=0.0434 random:regret=0.0830
+[worker 1] family=TC rep=0073 seconds=5.78 single_fixed:regret=0.0443 single_mle:regret=0.0090 random:regret=0.0060
+[worker 1] family=TC rep=0081 seconds=6.14 single_fixed:regret=0.0013 single_mle:regret=0.0000 random:regret=0.0022
+[worker 1] family=TC rep=0089 seconds=6.46 single_fixed:regret=0.0707 single_mle:regret=0.0707 random:regret=0.1687
+[worker 1] family=TC rep=0097 seconds=6.42 single_fixed:regret=0.0000 single_mle:regret=0.2827 random:regret=0.0114
+[worker 1] family=TC rep=0105 seconds=4.84 single_fixed:regret=0.0365 single_mle:regret=0.0125 random:regret=0.0365
+[worker 1] family=TC rep=0113 seconds=6.49 single_fixed:regret=0.2311 single_mle:regret=0.1810 random:regret=0.2311
+[worker 1] family=TC rep=0121 seconds=8.16 single_fixed:regret=1.6027 single_mle:regret=0.2711 random:regret=0.5156
+[worker 1] done: 32 replicates in 259.84s

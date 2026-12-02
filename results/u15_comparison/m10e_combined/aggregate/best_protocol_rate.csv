@@ -1,0 +1,17 @@
+family,arm,checkpoint_n,n_replicates,best_protocol_id_rate
+PB-W16,indep_gpn,20,128,0.1953125
+PB-W16,indep_gpn,24,128,0.2421875
+PB-W16,indep_single,20,128,0.15625
+PB-W16,indep_single,24,128,0.15625
+PB-W16,random,20,128,0.265625
+PB-W16,random,24,128,0.2890625
+PB-W16,shared_gpn,20,128,0.2109375
+PB-W16,shared_gpn,24,128,0.2265625
+PB-WIND16,indep_gpn,20,128,0.453125
+PB-WIND16,indep_gpn,24,128,0.4296875
+PB-WIND16,indep_single,20,128,0.3203125
+PB-WIND16,indep_single,24,128,0.3671875
+PB-WIND16,random,20,128,0.421875
+PB-WIND16,random,24,128,0.4609375
+PB-WIND16,shared_gpn,20,128,0.34375
+PB-WIND16,shared_gpn,24,128,0.375

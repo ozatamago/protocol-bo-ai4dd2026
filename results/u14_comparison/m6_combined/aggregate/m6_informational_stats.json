@@ -1,0 +1,88 @@
+{
+  "tail_failure_rate": {
+    "TA5": {
+      "gpn_p4096": {
+        "n_replicates": 128,
+        "n_tail_failure": 5,
+        "frac_tail_failure": 0.0390625
+      },
+      "gpn_p32768": {
+        "n_replicates": 128,
+        "n_tail_failure": 5,
+        "frac_tail_failure": 0.0390625
+      },
+      "gpn_p262144": {
+        "n_replicates": 128,
+        "n_tail_failure": 7,
+        "frac_tail_failure": 0.0546875
+      },
+      "single_fixed": {
+        "n_replicates": 128,
+        "n_tail_failure": 18,
+        "frac_tail_failure": 0.140625
+      },
+      "single_mle": {
+        "n_replicates": 128,
+        "n_tail_failure": 27,
+        "frac_tail_failure": 0.2109375
+      },
+      "random": {
+        "n_replicates": 128,
+        "n_tail_failure": 20,
+        "frac_tail_failure": 0.15625
+      }
+    },
+    "TC": {
+      "gpn_p4096": {
+        "n_replicates": 128,
+        "n_tail_failure": 26,
+        "frac_tail_failure": 0.203125
+      },
+      "gpn_p32768": {
+        "n_replicates": 128,
+        "n_tail_failure": 26,
+        "frac_tail_failure": 0.203125
+      },
+      "gpn_p262144": {
+        "n_replicates": 128,
+        "n_tail_failure": 26,
+        "frac_tail_failure": 0.203125
+      },
+      "single_fixed": {
+        "n_replicates": 128,
+        "n_tail_failure": 38,
+        "frac_tail_failure": 0.296875
+      },
+      "single_mle": {
+        "n_replicates": 128,
+        "n_tail_failure": 43,
+        "frac_tail_failure": 0.3359375
+      },
+      "random": {
+        "n_replicates": 128,
+        "n_tail_failure": 48,
+        "frac_tail_failure": 0.375
+      }
+    }
+  },
+  "win_tie_loss": {
+    "TA5": {
+      "challenger": "gpn_p262144",
+      "baseline": "single_fixed",
+      "n_paired": 128,
+      "gpn_wins": 54,
+      "ties": 44,
+      "gpn_losses": 30,
+      "mean_diff": -0.02084555791228531
+    },
+    "TC": {
+      "challenger": "gpn_p262144",
+      "baseline": "single_fixed",
+      "n_paired": 128,
+      "gpn_wins": 59,
+      "ties": 38,
+      "gpn_losses": 31,
+      "mean_diff": -0.06824219982596384
+    }
+  }
+}

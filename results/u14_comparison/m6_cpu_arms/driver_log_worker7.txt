@@ -1,0 +1,36 @@
+[worker 7] CPU-only worker (no gpn_* arm requested) tasks=32
+[worker 7] family=TA5 rep=0007 seconds=7.07 single_fixed:regret=0.0062 single_mle:regret=0.0062 random:regret=0.0440
+[worker 7] family=TA5 rep=0015 seconds=8.70 single_fixed:regret=0.2317 single_mle:regret=0.2324 random:regret=0.2358
+[worker 7] family=TA5 rep=0023 seconds=8.06 single_fixed:regret=0.0006 single_mle:regret=0.0006 random:regret=0.0080
+[worker 7] family=TA5 rep=0031 seconds=6.75 single_fixed:regret=0.0319 single_mle:regret=0.0317 random:regret=0.0028
+[worker 7] family=TA5 rep=0039 seconds=5.53 single_fixed:regret=0.5051 single_mle:regret=0.3269 random:regret=0.0117
+[worker 7] family=TA5 rep=0047 seconds=16.66 single_fixed:regret=0.0000 single_mle:regret=1.0141 random:regret=1.0246
+[worker 7] family=TA5 rep=0055 seconds=5.93 single_fixed:regret=0.0275 single_mle:regret=0.0000 random:regret=0.0275
+[worker 7] family=TA5 rep=0063 seconds=8.40 single_fixed:regret=0.0178 single_mle:regret=0.1719 random:regret=0.0082
+[worker 7] family=TA5 rep=0071 seconds=6.04 single_fixed:regret=0.0261 single_mle:regret=0.0159 random:regret=0.0161
+[worker 7] family=TA5 rep=0079 seconds=7.01 single_fixed:regret=0.1159 single_mle:regret=0.1193 random:regret=0.1159
+[worker 7] family=TA5 rep=0087 seconds=10.33 single_fixed:regret=0.0082 single_mle:regret=0.0454 random:regret=0.0414
+[worker 7] family=TA5 rep=0095 seconds=11.22 single_fixed:regret=0.0000 single_mle:regret=0.0000 random:regret=0.0414
+[worker 7] family=TA5 rep=0103 seconds=14.69 single_fixed:regret=0.0661 single_mle:regret=0.0183 random:regret=0.0156
+[worker 7] family=TA5 rep=0111 seconds=6.86 single_fixed:regret=0.0519 single_mle:regret=0.0519 random:regret=0.0453
+[worker 7] family=TA5 rep=0119 seconds=17.13 single_fixed:regret=0.0353 single_mle:regret=0.0048 random:regret=0.0350
+[worker 7] family=TA5 rep=0127 seconds=6.13 single_fixed:regret=0.0874 single_mle:regret=0.0874 random:regret=0.0058
+[worker 7] family=TC rep=0007 seconds=8.39 single_fixed:regret=0.0176 single_mle:regret=0.0176 random:regret=0.0176
+[worker 7] family=TC rep=0015 seconds=6.40 single_fixed:regret=0.0012 single_mle:regret=0.0499 random:regret=0.0012
+[worker 7] family=TC rep=0023 seconds=12.46 single_fixed:regret=0.0101 single_mle:regret=0.7693 random:regret=0.1384
+[worker 7] family=TC rep=0031 seconds=7.06 single_fixed:regret=0.1717 single_mle:regret=0.2033 random:regret=0.0898
+[worker 7] family=TC rep=0039 seconds=9.02 single_fixed:regret=0.2630 single_mle:regret=0.0059 random:regret=0.0000
+[worker 7] family=TC rep=0047 seconds=7.99 single_fixed:regret=0.0007 single_mle:regret=0.0007 random:regret=0.0001
+[worker 7] family=TC rep=0055 seconds=7.34 single_fixed:regret=0.0003 single_mle:regret=0.0003 random:regret=0.0500
+[worker 7] family=TC rep=0063 seconds=7.03 single_fixed:regret=0.0023 single_mle:regret=0.0023 random:regret=0.5118
+[worker 7] family=TC rep=0071 seconds=8.05 single_fixed:regret=0.0571 single_mle:regret=0.0000 random:regret=0.0000
+[worker 7] family=TC rep=0079 seconds=8.13 single_fixed:regret=2.3164 single_mle:regret=0.0278 random:regret=0.0282
+[worker 7] family=TC rep=0087 seconds=6.23 single_fixed:regret=0.0021 single_mle:regret=0.0366 random:regret=0.0366
+[worker 7] family=TC rep=0095 seconds=8.20 single_fixed:regret=0.0000 single_mle:regret=1.4819 random:regret=1.2801
+[worker 7] family=TC rep=0103 seconds=6.14 single_fixed:regret=0.0000 single_mle:regret=0.0000 random:regret=0.3030
+[worker 7] family=TC rep=0111 seconds=7.14 single_fixed:regret=0.0014 single_mle:regret=0.7219 random:regret=0.1392
+[worker 7] family=TC rep=0119 seconds=6.32 single_fixed:regret=0.1188 single_mle:regret=0.2279 random:regret=0.1188
+/home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/experiments/u11_exact_gpn_ucb_initial_design.py:108: RuntimeWarning: overflow encountered in square
+  return amplitude**2 * np.exp(-0.5 * (difference / lengthscale) ** 2)
+[worker 7] family=TC rep=0127 seconds=8.36 single_fixed:regret=0.0000 single_mle:regret=0.0057 random:regret=0.1394
+[worker 7] done: 32 replicates in 270.78s

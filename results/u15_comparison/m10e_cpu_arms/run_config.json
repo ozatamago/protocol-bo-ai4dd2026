@@ -1,0 +1,1238 @@
+{
+  "run_name": "m10e_cpu_arms",
+  "created_utc": "2026-08-23T13:18:30Z",
+  "host": "dgx1",
+  "script": "/home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/experiments/u15_compare.py",
+  "cli_args": {
+    "families": [
+      "PB-W16",
+      "PB-WIND16"
+    ],
+    "arms": [
+      "indep_single",
+      "random"
+    ],
+    "replicates": 128,
+    "replicate_start": 0,
+    "workers": 8,
+    "gpus_per_worker": 1,
+    "run_name": "m10e_cpu_arms",
+    "total_observations": 40,
+    "particles": 16384,
+    "fixed_hypers_json": [
+      "PB-W16=/home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_comparison/single_fixed_hypers_PB-W16.json",
+      "PB-WIND16=/home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u15_comparison/single_fixed_hypers_PB-WIND16.json"
+    ],
+    "grid_source_json": "/home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u10_gpn_ucb_initial_design/u10_gpn_ucb_initial_design.json",
+    "ess_fraction": 0.65,
+    "pcn_steps": 48,
+    "pcn_beta": 0.3,
+    "pcn_mode": "segment-blocked",
+    "noise_std": 0.1,
+    "kernel_jitter": 1e-08,
+    "allow_large_local_particles": false
+  },
+  "per_family": {
+    "PB-W16": {
+      "n0": 8,
+      "n_candidates": 1024,
+      "n_protocols": 16
+    },
+    "PB-WIND16": {
+      "n0": 8,
+      "n_candidates": 1024,
+      "n_protocols": 16
+    }
+  },
+  "rmse_probe_round": 16,
+  "family_registry": {
+    "PB-A": {
+      "family_index": 101,
+      "teacher_kind": "shared",
+      "n_protocols": 4,
+      "n_l2_types": 2,
+      "expectation": "shared library teacher (one draw of f_A,f_D,f_B,f_C,f_R composed into all four protocols) -- preregistered expectation: shared_gpn beats indep_single (main claim) AND indep_gpn (isolates transfer)"
+    },
+    "PB-IND": {
+      "family_index": 102,
+      "teacher_kind": "independent_types",
+      "n_protocols": 4,
+      "expectation": "same depth-3 architecture but every protocol gets independent type draws (no sharing in the truth) -- preregistered expectation: indep_gpn wins or ties vs shared_gpn (sharing must not fabricate gains); both GPN learners beat indep_single"
+    },
+    "PB-B": {
+      "family_index": 103,
+      "teacher_kind": "single_layer",
+      "n_protocols": 4,
+      "expectation": "four independent single-layer RBF draws, one per protocol -- preregistered expectation: indep_single wins or ties vs everything"
+    },
+    "PB-A8": {
+      "family_index": 104,
+      "teacher_kind": "shared8",
+      "n_protocols": 8,
+      "n_l2_types": 4,
+      "expectation": "M9 shared library teacher (one draw of f_A,f_D,f_B,f_C,f_G,f_H,f_R composed into all eight protocols) -- preregistered expectation (n=16 primary): shared_gpn's early-gap vs indep_single exceeds M8's -0.038 (W1); possible first-time win vs indep_gpn (W3) -- see the M9 section's preregistered outcome scenarios"
+    },
+    "PB-IND8": {
+      "family_index": 105,
+      "teacher_kind": "independent_types8",
+      "n_protocols": 8,
+      "expectation": "M9 no-sharing control: every one of the 8 protocols gets independent type draws -- preregistered expectation: indep_gpn wins or ties vs shared_gpn; sharing-cost finding if shared loses to indep_gpn (reportable per the M9 section)"
+    },
+    "PB-W16": {
+      "family_index": 106,
+      "teacher_kind": "shared16",
+      "n_protocols": 16,
+      "n_l2_types": 8,
+      "protocol_order": "l1_major",
+      "initial_protocols": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14
+      ],
+      "expectation": "M10 shared library teacher (one draw of f_A,f_B,f_C1..f_C8,f_R composed into all sixteen protocols, 8 of which receive no initial observation) -- preregistered expectation (S1): shared_gpn beats indep_gpn in Primary-B, largest margin on the 8 protocols with zero initial observations"
+    },
+    "PB-WIND16": {
+      "family_index": 107,
+      "teacher_kind": "independent_types16",
+      "n_protocols": 16,
+      "n_l2_types": 8,
+      "protocol_order": "l1_major",
+      "initial_protocols": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14
+      ],
+      "expectation": "M10 no-sharing control: every one of the 16 protocols gets independent type draws -- preregistered expectation: indep_gpn wins or ties vs shared_gpn (control for the sharing claim)"
+    },
+    "PB-L2W": {
+      "family_index": 108,
+      "teacher_kind": "shared_l2w",
+      "n_protocols": 8,
+      "n_l1_types": 4,
+      "n_l2_types": 2,
+      "protocol_order": "l1_major",
+      "initial_protocols": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "expectation": "M11 wide layer-2-sharing teacher (n_l1_types=4, n_l2_types=2: each layer-2 type shared by 4 protocols) -- preregistered expectation: the DiD contrast vs PB-L2N is negative (widening layer-2 sharing strengthens the mechanism, V1/V2)"
+    },
+    "PB-L2N": {
+      "family_index": 109,
+      "teacher_kind": "shared_l2n",
+      "n_protocols": 8,
+      "n_l1_types": 2,
+      "n_l2_types": 4,
+      "protocol_order": "l1_major",
+      "initial_protocols": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "expectation": "M11 narrow layer-2-sharing teacher (n_l1_types=2, n_l2_types=4: reproduces M9's structure, each layer-2 type shared by 2 protocols) -- the M11 baseline arm of the within-experiment contrast"
+    },
+    "PB-L2W-IND": {
+      "family_index": 110,
+      "teacher_kind": "independent_types8",
+      "n_protocols": 8,
+      "n_l1_types": 4,
+      "n_l2_types": 2,
+      "protocol_order": "l1_major",
+      "initial_protocols": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "expectation": "M11 no-sharing control matched to PB-L2W's architecture -- preregistered expectation: indep_gpn wins or ties vs shared_gpn"
+    },
+    "PB-L2N-IND": {
+      "family_index": 111,
+      "teacher_kind": "independent_types8",
+      "n_protocols": 8,
+      "n_l1_types": 2,
+      "n_l2_types": 4,
+      "protocol_order": "l1_major",
+      "initial_protocols": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "expectation": "M11 no-sharing control matched to PB-L2N's architecture -- preregistered expectation: indep_gpn wins or ties vs shared_gpn"
+    }
+  },
+  "library_hypers": {
+    "amplitude": 0.7,
+    "layer1_lengthscale": 1.0,
+    "layer2_lengthscale": 0.5,
+    "terminal_lengthscale": 0.5
+  },
+  "seed_protocol": "teacher_seed = 41000000 + 100000*family_index + 10*replicate; noise_seed = teacher_seed + 1; inference_seed = teacher_seed + 2.",
+  "visible_gpu_ids": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "total_tasks": 256,
+  "tasks_per_worker": {
+    "0": [
+      [
+        "PB-W16",
+        0
+      ],
+      [
+        "PB-W16",
+        8
+      ],
+      [
+        "PB-W16",
+        16
+      ],
+      [
+        "PB-W16",
+        24
+      ],
+      [
+        "PB-W16",
+        32
+      ],
+      [
+        "PB-W16",
+        40
+      ],
+      [
+        "PB-W16",
+        48
+      ],
+      [
+        "PB-W16",
+        56
+      ],
+      [
+        "PB-W16",
+        64
+      ],
+      [
+        "PB-W16",
+        72
+      ],
+      [
+        "PB-W16",
+        80
+      ],
+      [
+        "PB-W16",
+        88
+      ],
+      [
+        "PB-W16",
+        96
+      ],
+      [
+        "PB-W16",
+        104
+      ],
+      [
+        "PB-W16",
+        112
+      ],
+      [
+        "PB-W16",
+        120
+      ],
+      [
+        "PB-WIND16",
+        0
+      ],
+      [
+        "PB-WIND16",
+        8
+      ],
+      [
+        "PB-WIND16",
+        16
+      ],
+      [
+        "PB-WIND16",
+        24
+      ],
+      [
+        "PB-WIND16",
+        32
+      ],
+      [
+        "PB-WIND16",
+        40
+      ],
+      [
+        "PB-WIND16",
+        48
+      ],
+      [
+        "PB-WIND16",
+        56
+      ],
+      [
+        "PB-WIND16",
+        64
+      ],
+      [
+        "PB-WIND16",
+        72
+      ],
+      [
+        "PB-WIND16",
+        80
+      ],
+      [
+        "PB-WIND16",
+        88
+      ],
+      [
+        "PB-WIND16",
+        96
+      ],
+      [
+        "PB-WIND16",
+        104
+      ],
+      [
+        "PB-WIND16",
+        112
+      ],
+      [
+        "PB-WIND16",
+        120
+      ]
+    ],
+    "1": [
+      [
+        "PB-W16",
+        1
+      ],
+      [
+        "PB-W16",
+        9
+      ],
+      [
+        "PB-W16",
+        17
+      ],
+      [
+        "PB-W16",
+        25
+      ],
+      [
+        "PB-W16",
+        33
+      ],
+      [
+        "PB-W16",
+        41
+      ],
+      [
+        "PB-W16",
+        49
+      ],
+      [
+        "PB-W16",
+        57
+      ],
+      [
+        "PB-W16",
+        65
+      ],
+      [
+        "PB-W16",
+        73
+      ],
+      [
+        "PB-W16",
+        81
+      ],
+      [
+        "PB-W16",
+        89
+      ],
+      [
+        "PB-W16",
+        97
+      ],
+      [
+        "PB-W16",
+        105
+      ],
+      [
+        "PB-W16",
+        113
+      ],
+      [
+        "PB-W16",
+        121
+      ],
+      [
+        "PB-WIND16",
+        1
+      ],
+      [
+        "PB-WIND16",
+        9
+      ],
+      [
+        "PB-WIND16",
+        17
+      ],
+      [
+        "PB-WIND16",
+        25
+      ],
+      [
+        "PB-WIND16",
+        33
+      ],
+      [
+        "PB-WIND16",
+        41
+      ],
+      [
+        "PB-WIND16",
+        49
+      ],
+      [
+        "PB-WIND16",
+        57
+      ],
+      [
+        "PB-WIND16",
+        65
+      ],
+      [
+        "PB-WIND16",
+        73
+      ],
+      [
+        "PB-WIND16",
+        81
+      ],
+      [
+        "PB-WIND16",
+        89
+      ],
+      [
+        "PB-WIND16",
+        97
+      ],
+      [
+        "PB-WIND16",
+        105
+      ],
+      [
+        "PB-WIND16",
+        113
+      ],
+      [
+        "PB-WIND16",
+        121
+      ]
+    ],
+    "2": [
+      [
+        "PB-W16",
+        2
+      ],
+      [
+        "PB-W16",
+        10
+      ],
+      [
+        "PB-W16",
+        18
+      ],
+      [
+        "PB-W16",
+        26
+      ],
+      [
+        "PB-W16",
+        34
+      ],
+      [
+        "PB-W16",
+        42
+      ],
+      [
+        "PB-W16",
+        50
+      ],
+      [
+        "PB-W16",
+        58
+      ],
+      [
+        "PB-W16",
+        66
+      ],
+      [
+        "PB-W16",
+        74
+      ],
+      [
+        "PB-W16",
+        82
+      ],
+      [
+        "PB-W16",
+        90
+      ],
+      [
+        "PB-W16",
+        98
+      ],
+      [
+        "PB-W16",
+        106
+      ],
+      [
+        "PB-W16",
+        114
+      ],
+      [
+        "PB-W16",
+        122
+      ],
+      [
+        "PB-WIND16",
+        2
+      ],
+      [
+        "PB-WIND16",
+        10
+      ],
+      [
+        "PB-WIND16",
+        18
+      ],
+      [
+        "PB-WIND16",
+        26
+      ],
+      [
+        "PB-WIND16",
+        34
+      ],
+      [
+        "PB-WIND16",
+        42
+      ],
+      [
+        "PB-WIND16",
+        50
+      ],
+      [
+        "PB-WIND16",
+        58
+      ],
+      [
+        "PB-WIND16",
+        66
+      ],
+      [
+        "PB-WIND16",
+        74
+      ],
+      [
+        "PB-WIND16",
+        82
+      ],
+      [
+        "PB-WIND16",
+        90
+      ],
+      [
+        "PB-WIND16",
+        98
+      ],
+      [
+        "PB-WIND16",
+        106
+      ],
+      [
+        "PB-WIND16",
+        114
+      ],
+      [
+        "PB-WIND16",
+        122
+      ]
+    ],
+    "3": [
+      [
+        "PB-W16",
+        3
+      ],
+      [
+        "PB-W16",
+        11
+      ],
+      [
+        "PB-W16",
+        19
+      ],
+      [
+        "PB-W16",
+        27
+      ],
+      [
+        "PB-W16",
+        35
+      ],
+      [
+        "PB-W16",
+        43
+      ],
+      [
+        "PB-W16",
+        51
+      ],
+      [
+        "PB-W16",
+        59
+      ],
+      [
+        "PB-W16",
+        67
+      ],
+      [
+        "PB-W16",
+        75
+      ],
+      [
+        "PB-W16",
+        83
+      ],
+      [
+        "PB-W16",
+        91
+      ],
+      [
+        "PB-W16",
+        99
+      ],
+      [
+        "PB-W16",
+        107
+      ],
+      [
+        "PB-W16",
+        115
+      ],
+      [
+        "PB-W16",
+        123
+      ],
+      [
+        "PB-WIND16",
+        3
+      ],
+      [
+        "PB-WIND16",
+        11
+      ],
+      [
+        "PB-WIND16",
+        19
+      ],
+      [
+        "PB-WIND16",
+        27
+      ],
+      [
+        "PB-WIND16",
+        35
+      ],
+      [
+        "PB-WIND16",
+        43
+      ],
+      [
+        "PB-WIND16",
+        51
+      ],
+      [
+        "PB-WIND16",
+        59
+      ],
+      [
+        "PB-WIND16",
+        67
+      ],
+      [
+        "PB-WIND16",
+        75
+      ],
+      [
+        "PB-WIND16",
+        83
+      ],
+      [
+        "PB-WIND16",
+        91
+      ],
+      [
+        "PB-WIND16",
+        99
+      ],
+      [
+        "PB-WIND16",
+        107
+      ],
+      [
+        "PB-WIND16",
+        115
+      ],
+      [
+        "PB-WIND16",
+        123
+      ]
+    ],
+    "4": [
+      [
+        "PB-W16",
+        4
+      ],
+      [
+        "PB-W16",
+        12
+      ],
+      [
+        "PB-W16",
+        20
+      ],
+      [
+        "PB-W16",
+        28
+      ],
+      [
+        "PB-W16",
+        36
+      ],
+      [
+        "PB-W16",
+        44
+      ],
+      [
+        "PB-W16",
+        52
+      ],
+      [
+        "PB-W16",
+        60
+      ],
+      [
+        "PB-W16",
+        68
+      ],
+      [
+        "PB-W16",
+        76
+      ],
+      [
+        "PB-W16",
+        84
+      ],
+      [
+        "PB-W16",
+        92
+      ],
+      [
+        "PB-W16",
+        100
+      ],
+      [
+        "PB-W16",
+        108
+      ],
+      [
+        "PB-W16",
+        116
+      ],
+      [
+        "PB-W16",
+        124
+      ],
+      [
+        "PB-WIND16",
+        4
+      ],
+      [
+        "PB-WIND16",
+        12
+      ],
+      [
+        "PB-WIND16",
+        20
+      ],
+      [
+        "PB-WIND16",
+        28
+      ],
+      [
+        "PB-WIND16",
+        36
+      ],
+      [
+        "PB-WIND16",
+        44
+      ],
+      [
+        "PB-WIND16",
+        52
+      ],
+      [
+        "PB-WIND16",
+        60
+      ],
+      [
+        "PB-WIND16",
+        68
+      ],
+      [
+        "PB-WIND16",
+        76
+      ],
+      [
+        "PB-WIND16",
+        84
+      ],
+      [
+        "PB-WIND16",
+        92
+      ],
+      [
+        "PB-WIND16",
+        100
+      ],
+      [
+        "PB-WIND16",
+        108
+      ],
+      [
+        "PB-WIND16",
+        116
+      ],
+      [
+        "PB-WIND16",
+        124
+      ]
+    ],
+    "5": [
+      [
+        "PB-W16",
+        5
+      ],
+      [
+        "PB-W16",
+        13
+      ],
+      [
+        "PB-W16",
+        21
+      ],
+      [
+        "PB-W16",
+        29
+      ],
+      [
+        "PB-W16",
+        37
+      ],
+      [
+        "PB-W16",
+        45
+      ],
+      [
+        "PB-W16",
+        53
+      ],
+      [
+        "PB-W16",
+        61
+      ],
+      [
+        "PB-W16",
+        69
+      ],
+      [
+        "PB-W16",
+        77
+      ],
+      [
+        "PB-W16",
+        85
+      ],
+      [
+        "PB-W16",
+        93
+      ],
+      [
+        "PB-W16",
+        101
+      ],
+      [
+        "PB-W16",
+        109
+      ],
+      [
+        "PB-W16",
+        117
+      ],
+      [
+        "PB-W16",
+        125
+      ],
+      [
+        "PB-WIND16",
+        5
+      ],
+      [
+        "PB-WIND16",
+        13
+      ],
+      [
+        "PB-WIND16",
+        21
+      ],
+      [
+        "PB-WIND16",
+        29
+      ],
+      [
+        "PB-WIND16",
+        37
+      ],
+      [
+        "PB-WIND16",
+        45
+      ],
+      [
+        "PB-WIND16",
+        53
+      ],
+      [
+        "PB-WIND16",
+        61
+      ],
+      [
+        "PB-WIND16",
+        69
+      ],
+      [
+        "PB-WIND16",
+        77
+      ],
+      [
+        "PB-WIND16",
+        85
+      ],
+      [
+        "PB-WIND16",
+        93
+      ],
+      [
+        "PB-WIND16",
+        101
+      ],
+      [
+        "PB-WIND16",
+        109
+      ],
+      [
+        "PB-WIND16",
+        117
+      ],
+      [
+        "PB-WIND16",
+        125
+      ]
+    ],
+    "6": [
+      [
+        "PB-W16",
+        6
+      ],
+      [
+        "PB-W16",
+        14
+      ],
+      [
+        "PB-W16",
+        22
+      ],
+      [
+        "PB-W16",
+        30
+      ],
+      [
+        "PB-W16",
+        38
+      ],
+      [
+        "PB-W16",
+        46
+      ],
+      [
+        "PB-W16",
+        54
+      ],
+      [
+        "PB-W16",
+        62
+      ],
+      [
+        "PB-W16",
+        70
+      ],
+      [
+        "PB-W16",
+        78
+      ],
+      [
+        "PB-W16",
+        86
+      ],
+      [
+        "PB-W16",
+        94
+      ],
+      [
+        "PB-W16",
+        102
+      ],
+      [
+        "PB-W16",
+        110
+      ],
+      [
+        "PB-W16",
+        118
+      ],
+      [
+        "PB-W16",
+        126
+      ],
+      [
+        "PB-WIND16",
+        6
+      ],
+      [
+        "PB-WIND16",
+        14
+      ],
+      [
+        "PB-WIND16",
+        22
+      ],
+      [
+        "PB-WIND16",
+        30
+      ],
+      [
+        "PB-WIND16",
+        38
+      ],
+      [
+        "PB-WIND16",
+        46
+      ],
+      [
+        "PB-WIND16",
+        54
+      ],
+      [
+        "PB-WIND16",
+        62
+      ],
+      [
+        "PB-WIND16",
+        70
+      ],
+      [
+        "PB-WIND16",
+        78
+      ],
+      [
+        "PB-WIND16",
+        86
+      ],
+      [
+        "PB-WIND16",
+        94
+      ],
+      [
+        "PB-WIND16",
+        102
+      ],
+      [
+        "PB-WIND16",
+        110
+      ],
+      [
+        "PB-WIND16",
+        118
+      ],
+      [
+        "PB-WIND16",
+        126
+      ]
+    ],
+    "7": [
+      [
+        "PB-W16",
+        7
+      ],
+      [
+        "PB-W16",
+        15
+      ],
+      [
+        "PB-W16",
+        23
+      ],
+      [
+        "PB-W16",
+        31
+      ],
+      [
+        "PB-W16",
+        39
+      ],
+      [
+        "PB-W16",
+        47
+      ],
+      [
+        "PB-W16",
+        55
+      ],
+      [
+        "PB-W16",
+        63
+      ],
+      [
+        "PB-W16",
+        71
+      ],
+      [
+        "PB-W16",
+        79
+      ],
+      [
+        "PB-W16",
+        87
+      ],
+      [
+        "PB-W16",
+        95
+      ],
+      [
+        "PB-W16",
+        103
+      ],
+      [
+        "PB-W16",
+        111
+      ],
+      [
+        "PB-W16",
+        119
+      ],
+      [
+        "PB-W16",
+        127
+      ],
+      [
+        "PB-WIND16",
+        7
+      ],
+      [
+        "PB-WIND16",
+        15
+      ],
+      [
+        "PB-WIND16",
+        23
+      ],
+      [
+        "PB-WIND16",
+        31
+      ],
+      [
+        "PB-WIND16",
+        39
+      ],
+      [
+        "PB-WIND16",
+        47
+      ],
+      [
+        "PB-WIND16",
+        55
+      ],
+      [
+        "PB-WIND16",
+        63
+      ],
+      [
+        "PB-WIND16",
+        71
+      ],
+      [
+        "PB-WIND16",
+        79
+      ],
+      [
+        "PB-WIND16",
+        87
+      ],
+      [
+        "PB-WIND16",
+        95
+      ],
+      [
+        "PB-WIND16",
+        103
+      ],
+      [
+        "PB-WIND16",
+        111
+      ],
+      [
+        "PB-WIND16",
+        119
+      ],
+      [
+        "PB-WIND16",
+        127
+      ]
+    ]
+  }
+}

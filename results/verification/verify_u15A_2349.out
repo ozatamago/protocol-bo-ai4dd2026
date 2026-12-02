@@ -1,0 +1,101 @@
+== cpu arms Wed Dec  2 12:51:21 PM JST 2026
+wrote /home/yusuke.ozaki/program/cx_bayes/ucb/release_verify/u15_candA/results/u15_comparison/v_cpu_arms/run_config.json
+total tasks=4 families=['PB-W16', 'PB-WIND16'] arms=['indep_single', 'random'] replicates=2 workers=1 gpus_per_worker=1 particles=16384
+launching worker 0: gpus=[0] tasks=4 log=/home/yusuke.ozaki/program/cx_bayes/ucb/release_verify/u15_candA/results/u15_comparison/v_cpu_arms/driver_log_worker0.txt
+all workers finished in 5.16s
+all workers succeeded
+[DIFFERS] rep_0000.npz (21 arrays); timing arrays differ: 1
+     adaptive_checkpoint_rounds: only in rerun
+     adaptive_mean_snapshot: only in rerun
+     adaptive_per_target_rmse: only in rerun
+     adaptive_variance_snapshot: only in rerun
+     config_json: shape/dtype ()/<U652 vs ()/<U792
+     ess_by_round: only in rerun
+     target_recommendation_flat: only in rerun
+     target_simple_regret: only in rerun
+[DIFFERS] rep_0001.npz (21 arrays); timing arrays differ: 1
+     adaptive_checkpoint_rounds: only in rerun
+     adaptive_mean_snapshot: only in rerun
+     adaptive_per_target_rmse: only in rerun
+     adaptive_variance_snapshot: only in rerun
+     config_json: shape/dtype ()/<U652 vs ()/<U792
+     ess_by_round: only in rerun
+     target_recommendation_flat: only in rerun
+     target_simple_regret: only in rerun
+SOME_DIFFER
+[DIFFERS] rep_0000.npz (20 arrays); timing arrays differ: 1
+     adaptive_checkpoint_rounds: only in rerun
+     adaptive_mean_snapshot: only in rerun
+     adaptive_per_target_rmse: only in rerun
+     adaptive_variance_snapshot: only in rerun
+     config_json: shape/dtype ()/<U382 vs ()/<U518
+     ess_by_round: only in rerun
+     target_recommendation_flat: only in rerun
+     target_simple_regret: only in rerun
+[DIFFERS] rep_0001.npz (20 arrays); timing arrays differ: 1
+     adaptive_checkpoint_rounds: only in rerun
+     adaptive_mean_snapshot: only in rerun
+     adaptive_per_target_rmse: only in rerun
+     adaptive_variance_snapshot: only in rerun
+     config_json: shape/dtype ()/<U382 vs ()/<U518
+     ess_by_round: only in rerun
+     target_recommendation_flat: only in rerun
+     target_simple_regret: only in rerun
+SOME_DIFFER
+[DIFFERS] rep_0000.npz (21 arrays); timing arrays differ: 1
+     adaptive_checkpoint_rounds: only in rerun
+     adaptive_mean_snapshot: only in rerun
+     adaptive_per_target_rmse: only in rerun
+     adaptive_variance_snapshot: only in rerun
+     config_json: shape/dtype ()/<U656 vs ()/<U796
+     ess_by_round: only in rerun
+     target_recommendation_flat: only in rerun
+     target_simple_regret: only in rerun
+[DIFFERS] rep_0001.npz (21 arrays); timing arrays differ: 1
+     adaptive_checkpoint_rounds: only in rerun
+     adaptive_mean_snapshot: only in rerun
+     adaptive_per_target_rmse: only in rerun
+     adaptive_variance_snapshot: only in rerun
+     config_json: shape/dtype ()/<U656 vs ()/<U796
+     ess_by_round: only in rerun
+     target_recommendation_flat: only in rerun
+     target_simple_regret: only in rerun
+SOME_DIFFER
+[DIFFERS] rep_0000.npz (20 arrays); timing arrays differ: 1
+     adaptive_checkpoint_rounds: only in rerun
+     adaptive_mean_snapshot: only in rerun
+     adaptive_per_target_rmse: only in rerun
+     adaptive_variance_snapshot: only in rerun
+     config_json: shape/dtype ()/<U385 vs ()/<U521
+     ess_by_round: only in rerun
+     target_recommendation_flat: only in rerun
+     target_simple_regret: only in rerun
+[DIFFERS] rep_0001.npz (20 arrays); timing arrays differ: 1
+     adaptive_checkpoint_rounds: only in rerun
+     adaptive_mean_snapshot: only in rerun
+     adaptive_per_target_rmse: only in rerun
+     adaptive_variance_snapshot: only in rerun
+     config_json: shape/dtype ()/<U385 vs ()/<U521
+     ess_by_round: only in rerun
+     target_recommendation_flat: only in rerun
+     target_simple_regret: only in rerun
+SOME_DIFFER
+== indep_gpn Wed Dec  2 12:51:28 PM JST 2026
+wrote /home/yusuke.ozaki/program/cx_bayes/ucb/release_verify/u15_candA/results/u15_comparison/v_indep_gpn/run_config.json
+total tasks=2 families=['PB-W16', 'PB-WIND16'] arms=['indep_gpn'] replicates=1 workers=1 gpus_per_worker=1 particles=16384
+launching worker 0: gpus=[0] tasks=2 log=/home/yusuke.ozaki/program/cx_bayes/ucb/release_verify/u15_candA/results/u15_comparison/v_indep_gpn/driver_log_worker0.txt
+all workers finished in 371.39s
+all workers succeeded
+[MATCH] rep_0000.npz (21 arrays); timing arrays differ: 1; extra arrays in rerun: 7; config keys differ: ['adaptive_checkpoint_offsets', 'grid_indices', 'run_name', 'warmup_batch_size']
+ALL_MATCH
+[MATCH] rep_0000.npz (21 arrays); timing arrays differ: 1; extra arrays in rerun: 7; config keys differ: ['adaptive_checkpoint_offsets', 'grid_indices', 'run_name', 'warmup_batch_size']
+ALL_MATCH
+== shared_gpn Wed Dec  2 12:57:41 PM JST 2026
+wrote /home/yusuke.ozaki/program/cx_bayes/ucb/release_verify/u15_candA/results/u15_comparison/v_shared_gpn/run_config.json
+total tasks=1 families=['PB-W16'] arms=['shared_gpn'] replicates=1 workers=1 gpus_per_worker=1 particles=16384
+launching worker 0: gpus=[0] tasks=1 log=/home/yusuke.ozaki/program/cx_bayes/ucb/release_verify/u15_candA/results/u15_comparison/v_shared_gpn/driver_log_worker0.txt
+all workers finished in 1151.74s
+all workers succeeded
+[MATCH] rep_0000.npz (21 arrays); timing arrays differ: 1; extra arrays in rerun: 7; config keys differ: ['adaptive_checkpoint_offsets', 'grid_indices', 'run_name', 'warmup_batch_size']
+ALL_MATCH
+== done Wed Dec  2 01:16:54 PM JST 2026

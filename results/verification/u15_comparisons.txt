@@ -1,0 +1,35 @@
+## m10e_cpu_arms PB-W16 indep_single
+[MATCH] rep_0000.npz (21 arrays); timing arrays differ: 1; extra arrays in rerun: 7; config keys differ: ['adaptive_checkpoint_offsets', 'fit_protocol', 'grid_indices', 'hyper_source', 'run_name', 'warmup_batch_size']
+[MATCH] rep_0001.npz (21 arrays); timing arrays differ: 1; extra arrays in rerun: 7; config keys differ: ['adaptive_checkpoint_offsets', 'fit_protocol', 'grid_indices', 'hyper_source', 'run_name', 'warmup_batch_size']
+ALL_MATCH
+## m10e_cpu_arms PB-W16 random
+[MATCH] rep_0000.npz (20 arrays); timing arrays differ: 1; extra arrays in rerun: 7; config keys differ: ['adaptive_checkpoint_offsets', 'grid_indices', 'run_name', 'warmup_batch_size']
+[MATCH] rep_0001.npz (20 arrays); timing arrays differ: 1; extra arrays in rerun: 7; config keys differ: ['adaptive_checkpoint_offsets', 'grid_indices', 'run_name', 'warmup_batch_size']
+ALL_MATCH
+## m10e_indep_gpn PB-W16
+[MATCH] rep_0000.npz (21 arrays); timing arrays differ: 1; extra arrays in rerun: 7; config keys differ: ['adaptive_checkpoint_offsets', 'grid_indices', 'run_name', 'warmup_batch_size']
+ALL_MATCH
+## m10e_cpu_arms PB-WIND16 indep_single
+[MATCH] rep_0000.npz (21 arrays); timing arrays differ: 1; extra arrays in rerun: 7; config keys differ: ['adaptive_checkpoint_offsets', 'fit_protocol', 'grid_indices', 'hyper_source', 'run_name', 'warmup_batch_size']
+[MATCH] rep_0001.npz (21 arrays); timing arrays differ: 1; extra arrays in rerun: 7; config keys differ: ['adaptive_checkpoint_offsets', 'fit_protocol', 'grid_indices', 'hyper_source', 'run_name', 'warmup_batch_size']
+ALL_MATCH
+## m10e_cpu_arms PB-WIND16 random
+[MATCH] rep_0000.npz (20 arrays); timing arrays differ: 1; extra arrays in rerun: 7; config keys differ: ['adaptive_checkpoint_offsets', 'grid_indices', 'run_name', 'warmup_batch_size']
+[MATCH] rep_0001.npz (20 arrays); timing arrays differ: 1; extra arrays in rerun: 7; config keys differ: ['adaptive_checkpoint_offsets', 'grid_indices', 'run_name', 'warmup_batch_size']
+ALL_MATCH
+## m10e_indep_gpn PB-WIND16
+[MATCH] rep_0000.npz (21 arrays); timing arrays differ: 1; extra arrays in rerun: 7; config keys differ: ['adaptive_checkpoint_offsets', 'grid_indices', 'run_name', 'warmup_batch_size']
+ALL_MATCH
+## m10e_shared_gpn PB-W16 (dgx1, V100)
+[MATCH] rep_0000.npz (21 arrays); timing arrays differ: 1; extra arrays in rerun: 7; config keys differ: ['adaptive_checkpoint_offsets', 'grid_indices', 'run_name', 'warmup_batch_size']
+ALL_MATCH
+## m10e_shared_gpn PB-WIND16 (banyan, H100)
+[DIFFERS] rep_0000.npz (21 arrays); timing arrays differ: 1; extra arrays in rerun: 7; config keys differ: ['adaptive_checkpoint_offsets', 'grid_indices', 'run_name', 'warmup_batch_size']
+     mean_probe_n16: max|diff|=1.110e-16
+     mean_snapshot: max|diff|=2.220e-16
+SOME_DIFFER
+## m10e_shared_gpn PB-W16 rep 1 (banyan, H100)
+[DIFFERS] rep_0001.npz (21 arrays); timing arrays differ: 1; extra arrays in rerun: 7; config keys differ: ['adaptive_checkpoint_offsets', 'grid_indices', 'run_name', 'warmup_batch_size']
+     mean_probe_n16: max|diff|=2.220e-16
+     mean_snapshot: max|diff|=2.220e-16
+SOME_DIFFER

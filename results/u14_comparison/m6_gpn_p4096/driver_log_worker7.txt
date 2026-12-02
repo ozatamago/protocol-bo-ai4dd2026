@@ -1,0 +1,36 @@
+[worker 7] JAX 0.10.2 backend=gpu gpu_devices=1 CUDA_VISIBLE_DEVICES=7 gpn_arms=['gpn_p4096'] tasks=32
+[worker 7] compiled GPN backend learner=(5, 0.7, 1.0, 0.25) particles=4,096 seconds=0.34
+[worker 7] compiled GPN backend learner=(5, 0.7, 1.0, 0.5) particles=4,096 seconds=0.00
+[worker 7] family=TA5 rep=0007 seconds=8.27 gpn_p4096:regret=0.0012
+[worker 7] family=TA5 rep=0015 seconds=4.51 gpn_p4096:regret=0.0000
+[worker 7] family=TA5 rep=0023 seconds=2.90 gpn_p4096:regret=0.0611
+[worker 7] family=TA5 rep=0031 seconds=3.22 gpn_p4096:regret=0.0145
+[worker 7] family=TA5 rep=0039 seconds=4.83 gpn_p4096:regret=0.0117
+[worker 7] family=TA5 rep=0047 seconds=2.58 gpn_p4096:regret=0.0000
+[worker 7] family=TA5 rep=0055 seconds=3.87 gpn_p4096:regret=0.0301
+[worker 7] family=TA5 rep=0063 seconds=1.95 gpn_p4096:regret=0.0082
+[worker 7] family=TA5 rep=0071 seconds=2.58 gpn_p4096:regret=0.0261
+[worker 7] family=TA5 rep=0079 seconds=3.84 gpn_p4096:regret=0.0804
+[worker 7] family=TA5 rep=0087 seconds=2.25 gpn_p4096:regret=0.0349
+[worker 7] family=TA5 rep=0095 seconds=1.92 gpn_p4096:regret=0.0000
+[worker 7] family=TA5 rep=0103 seconds=1.92 gpn_p4096:regret=0.0173
+[worker 7] family=TA5 rep=0111 seconds=2.54 gpn_p4096:regret=0.0565
+[worker 7] family=TA5 rep=0119 seconds=1.60 gpn_p4096:regret=0.0353
+[worker 7] family=TA5 rep=0127 seconds=2.86 gpn_p4096:regret=0.0005
+[worker 7] family=TC rep=0007 seconds=10.41 gpn_p4096:regret=0.0176
+[worker 7] family=TC rep=0015 seconds=5.90 gpn_p4096:regret=0.0012
+[worker 7] family=TC rep=0023 seconds=5.62 gpn_p4096:regret=0.0101
+[worker 7] family=TC rep=0031 seconds=4.38 gpn_p4096:regret=0.1717
+[worker 7] family=TC rep=0039 seconds=4.99 gpn_p4096:regret=0.0137
+[worker 7] family=TC rep=0047 seconds=3.44 gpn_p4096:regret=0.0000
+[worker 7] family=TC rep=0055 seconds=5.01 gpn_p4096:regret=0.0000
+[worker 7] family=TC rep=0063 seconds=5.31 gpn_p4096:regret=0.0023
+[worker 7] family=TC rep=0071 seconds=5.93 gpn_p4096:regret=0.0000
+[worker 7] family=TC rep=0079 seconds=5.30 gpn_p4096:regret=0.0248
+[worker 7] family=TC rep=0087 seconds=4.68 gpn_p4096:regret=0.0366
+[worker 7] family=TC rep=0095 seconds=6.20 gpn_p4096:regret=0.0000
+[worker 7] family=TC rep=0103 seconds=4.65 gpn_p4096:regret=0.0000
+[worker 7] family=TC rep=0111 seconds=4.64 gpn_p4096:regret=0.0073
+[worker 7] family=TC rep=0119 seconds=5.58 gpn_p4096:regret=0.1188
+[worker 7] family=TC rep=0127 seconds=3.77 gpn_p4096:regret=0.1304
+[worker 7] done: 32 replicates in 137.42s

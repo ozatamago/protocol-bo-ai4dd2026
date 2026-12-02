@@ -1,0 +1,35 @@
+[worker 3] JAX 0.10.2 backend=gpu gpu_devices=1 CUDA_VISIBLE_DEVICES=3 gpn_arms=['gpn_p4096'] tasks=32
+[worker 3] compiled GPN backend particles=4,096 seconds=0.38
+[worker 3] family=TA3 rep=0003 seconds=5.33 gpn_p4096:regret=0.1029
+[worker 3] family=TA3 rep=0011 seconds=1.54 gpn_p4096:regret=0.0052
+[worker 3] family=TA3 rep=0019 seconds=1.01 gpn_p4096:regret=0.0047
+[worker 3] family=TA3 rep=0027 seconds=0.74 gpn_p4096:regret=0.0222
+[worker 3] family=TA3 rep=0035 seconds=1.54 gpn_p4096:regret=0.0101
+[worker 3] family=TA3 rep=0043 seconds=1.54 gpn_p4096:regret=0.0003
+[worker 3] family=TA3 rep=0051 seconds=1.55 gpn_p4096:regret=0.0000
+[worker 3] family=TA3 rep=0059 seconds=1.01 gpn_p4096:regret=0.0130
+[worker 3] family=TA3 rep=0067 seconds=1.41 gpn_p4096:regret=0.0000
+[worker 3] family=TA3 rep=0075 seconds=1.68 gpn_p4096:regret=0.0000
+[worker 3] family=TA3 rep=0083 seconds=1.43 gpn_p4096:regret=0.0496
+[worker 3] family=TA3 rep=0091 seconds=1.01 gpn_p4096:regret=0.0000
+[worker 3] family=TA3 rep=0099 seconds=0.87 gpn_p4096:regret=0.0019
+[worker 3] family=TA3 rep=0107 seconds=1.68 gpn_p4096:regret=0.0000
+[worker 3] family=TA3 rep=0115 seconds=1.54 gpn_p4096:regret=0.0000
+[worker 3] family=TA3 rep=0123 seconds=1.27 gpn_p4096:regret=0.0113
+[worker 3] family=TB rep=0003 seconds=1.41 gpn_p4096:regret=0.0000
+[worker 3] family=TB rep=0011 seconds=1.54 gpn_p4096:regret=0.0000
+[worker 3] family=TB rep=0019 seconds=1.41 gpn_p4096:regret=0.0000
+[worker 3] family=TB rep=0027 seconds=1.41 gpn_p4096:regret=0.0000
+[worker 3] family=TB rep=0035 seconds=0.87 gpn_p4096:regret=0.0000
+[worker 3] family=TB rep=0043 seconds=1.14 gpn_p4096:regret=0.0000
+[worker 3] family=TB rep=0051 seconds=1.40 gpn_p4096:regret=0.0194
+[worker 3] family=TB rep=0059 seconds=1.55 gpn_p4096:regret=0.0032
+[worker 3] family=TB rep=0067 seconds=1.55 gpn_p4096:regret=0.0000
+[worker 3] family=TB rep=0075 seconds=1.14 gpn_p4096:regret=0.0000
+[worker 3] family=TB rep=0083 seconds=1.28 gpn_p4096:regret=0.0167
+[worker 3] family=TB rep=0091 seconds=0.88 gpn_p4096:regret=0.0000
+[worker 3] family=TB rep=0099 seconds=1.29 gpn_p4096:regret=0.0000
+[worker 3] family=TB rep=0107 seconds=1.95 gpn_p4096:regret=0.0000
+[worker 3] family=TB rep=0115 seconds=1.16 gpn_p4096:regret=0.0074
+[worker 3] family=TB rep=0123 seconds=2.06 gpn_p4096:regret=0.0500
+[worker 3] done: 32 replicates in 47.20s

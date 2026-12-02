@@ -1,0 +1,34 @@
+[worker 2] CPU-only worker (no gpn_* arm requested) tasks=32
+[worker 2] family=TA3 rep=0002 seconds=6.16 single_fixed:regret=0.0286 single_mle:regret=0.0286 random:regret=0.0047
+[worker 2] family=TA3 rep=0010 seconds=20.81 single_fixed:regret=0.0031 single_mle:regret=0.0326 random:regret=0.0787
+[worker 2] family=TA3 rep=0018 seconds=6.23 single_fixed:regret=0.0012 single_mle:regret=0.0078 random:regret=0.0138
+[worker 2] family=TA3 rep=0026 seconds=6.72 single_fixed:regret=0.0000 single_mle:regret=0.0000 random:regret=0.2665
+[worker 2] family=TA3 rep=0034 seconds=8.43 single_fixed:regret=0.0026 single_mle:regret=0.0000 random:regret=0.0001
+[worker 2] family=TA3 rep=0042 seconds=6.02 single_fixed:regret=0.0381 single_mle:regret=0.0007 random:regret=0.0058
+[worker 2] family=TA3 rep=0050 seconds=6.98 single_fixed:regret=0.0055 single_mle:regret=0.0055 random:regret=0.2825
+[worker 2] family=TA3 rep=0058 seconds=6.46 single_fixed:regret=0.0120 single_mle:regret=0.0119 random:regret=0.0375
+[worker 2] family=TA3 rep=0066 seconds=5.55 single_fixed:regret=0.0009 single_mle:regret=0.0000 random:regret=0.0002
+[worker 2] family=TA3 rep=0074 seconds=8.58 single_fixed:regret=0.0028 single_mle:regret=0.0040 random:regret=0.0188
+[worker 2] family=TA3 rep=0082 seconds=7.03 single_fixed:regret=0.0118 single_mle:regret=0.0000 random:regret=0.0076
+[worker 2] family=TA3 rep=0090 seconds=6.97 single_fixed:regret=0.0855 single_mle:regret=0.0859 random:regret=0.0855
+[worker 2] family=TA3 rep=0098 seconds=7.74 single_fixed:regret=0.0000 single_mle:regret=0.0000 random:regret=0.0000
+[worker 2] family=TA3 rep=0106 seconds=10.22 single_fixed:regret=0.0000 single_mle:regret=0.0000 random:regret=0.2644
+[worker 2] family=TA3 rep=0114 seconds=7.93 single_fixed:regret=0.0110 single_mle:regret=0.0110 random:regret=0.0208
+[worker 2] family=TA3 rep=0122 seconds=11.47 single_fixed:regret=0.0000 single_mle:regret=0.5856 random:regret=0.0000
+[worker 2] family=TB rep=0002 seconds=7.38 single_fixed:regret=0.0000 single_mle:regret=0.0000 random:regret=0.0000
+[worker 2] family=TB rep=0010 seconds=7.70 single_fixed:regret=0.0187 single_mle:regret=0.0573 random:regret=0.0300
+[worker 2] family=TB rep=0018 seconds=7.22 single_fixed:regret=0.1013 single_mle:regret=0.0000 random:regret=0.1013
+[worker 2] family=TB rep=0026 seconds=5.59 single_fixed:regret=0.0000 single_mle:regret=0.0024 random:regret=0.0673
+[worker 2] family=TB rep=0034 seconds=6.36 single_fixed:regret=0.0220 single_mle:regret=0.0220 random:regret=0.0483
+[worker 2] family=TB rep=0042 seconds=6.37 single_fixed:regret=0.0755 single_mle:regret=0.0755 random:regret=0.3839
+[worker 2] family=TB rep=0050 seconds=5.68 single_fixed:regret=0.0000 single_mle:regret=0.0000 random:regret=0.2714
+[worker 2] family=TB rep=0058 seconds=6.85 single_fixed:regret=0.0000 single_mle:regret=0.0000 random:regret=0.5720
+[worker 2] family=TB rep=0066 seconds=6.05 single_fixed:regret=0.0000 single_mle:regret=0.0000 random:regret=0.3742
+[worker 2] family=TB rep=0074 seconds=7.31 single_fixed:regret=0.0063 single_mle:regret=0.0311 random:regret=0.0062
+[worker 2] family=TB rep=0082 seconds=7.01 single_fixed:regret=0.0000 single_mle:regret=0.0000 random:regret=0.3554
+[worker 2] family=TB rep=0090 seconds=7.47 single_fixed:regret=0.0000 single_mle:regret=0.0000 random:regret=0.1521
+[worker 2] family=TB rep=0098 seconds=8.10 single_fixed:regret=0.0508 single_mle:regret=0.4715 random:regret=0.0508
+[worker 2] family=TB rep=0106 seconds=7.99 single_fixed:regret=0.0134 single_mle:regret=0.0095 random:regret=0.0282
+[worker 2] family=TB rep=0114 seconds=5.69 single_fixed:regret=0.0101 single_mle:regret=0.0101 random:regret=0.0054
+[worker 2] family=TB rep=0122 seconds=8.31 single_fixed:regret=0.0000 single_mle:regret=0.0123 random:regret=0.0023
+[worker 2] done: 32 replicates in 244.38s

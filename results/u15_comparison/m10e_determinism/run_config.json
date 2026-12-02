@@ -1,0 +1,200 @@
+{
+  "run_name": "m10e_determinism",
+  "created_utc": "2026-08-23T12:57:27Z",
+  "host": "dgx1",
+  "script": "/home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/experiments/u15_compare.py",
+  "cli_args": {
+    "families": [
+      "PB-W16"
+    ],
+    "arms": [
+      "shared_gpn"
+    ],
+    "replicates": 2,
+    "replicate_start": 0,
+    "workers": 2,
+    "gpus_per_worker": 1,
+    "run_name": "m10e_determinism",
+    "total_observations": 40,
+    "particles": 16384,
+    "fixed_hypers_json": [],
+    "grid_source_json": "/home/ozatamago/program/cx_bayes/ucb/noisy_ucb_experiments/results/u10_gpn_ucb_initial_design/u10_gpn_ucb_initial_design.json",
+    "ess_fraction": 0.65,
+    "pcn_steps": 48,
+    "pcn_beta": 0.3,
+    "pcn_mode": "segment-blocked",
+    "noise_std": 0.1,
+    "kernel_jitter": 1e-08,
+    "allow_large_local_particles": false
+  },
+  "per_family": {
+    "PB-W16": {
+      "n0": 8,
+      "n_candidates": 1024,
+      "n_protocols": 16
+    }
+  },
+  "rmse_probe_round": 16,
+  "family_registry": {
+    "PB-A": {
+      "family_index": 101,
+      "teacher_kind": "shared",
+      "n_protocols": 4,
+      "n_l2_types": 2,
+      "expectation": "shared library teacher (one draw of f_A,f_D,f_B,f_C,f_R composed into all four protocols) -- preregistered expectation: shared_gpn beats indep_single (main claim) AND indep_gpn (isolates transfer)"
+    },
+    "PB-IND": {
+      "family_index": 102,
+      "teacher_kind": "independent_types",
+      "n_protocols": 4,
+      "expectation": "same depth-3 architecture but every protocol gets independent type draws (no sharing in the truth) -- preregistered expectation: indep_gpn wins or ties vs shared_gpn (sharing must not fabricate gains); both GPN learners beat indep_single"
+    },
+    "PB-B": {
+      "family_index": 103,
+      "teacher_kind": "single_layer",
+      "n_protocols": 4,
+      "expectation": "four independent single-layer RBF draws, one per protocol -- preregistered expectation: indep_single wins or ties vs everything"
+    },
+    "PB-A8": {
+      "family_index": 104,
+      "teacher_kind": "shared8",
+      "n_protocols": 8,
+      "n_l2_types": 4,
+      "expectation": "M9 shared library teacher (one draw of f_A,f_D,f_B,f_C,f_G,f_H,f_R composed into all eight protocols) -- preregistered expectation (n=16 primary): shared_gpn's early-gap vs indep_single exceeds M8's -0.038 (W1); possible first-time win vs indep_gpn (W3) -- see the M9 section's preregistered outcome scenarios"
+    },
+    "PB-IND8": {
+      "family_index": 105,
+      "teacher_kind": "independent_types8",
+      "n_protocols": 8,
+      "expectation": "M9 no-sharing control: every one of the 8 protocols gets independent type draws -- preregistered expectation: indep_gpn wins or ties vs shared_gpn; sharing-cost finding if shared loses to indep_gpn (reportable per the M9 section)"
+    },
+    "PB-W16": {
+      "family_index": 106,
+      "teacher_kind": "shared16",
+      "n_protocols": 16,
+      "n_l2_types": 8,
+      "protocol_order": "l1_major",
+      "initial_protocols": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14
+      ],
+      "expectation": "M10 shared library teacher (one draw of f_A,f_B,f_C1..f_C8,f_R composed into all sixteen protocols, 8 of which receive no initial observation) -- preregistered expectation (S1): shared_gpn beats indep_gpn in Primary-B, largest margin on the 8 protocols with zero initial observations"
+    },
+    "PB-WIND16": {
+      "family_index": 107,
+      "teacher_kind": "independent_types16",
+      "n_protocols": 16,
+      "n_l2_types": 8,
+      "protocol_order": "l1_major",
+      "initial_protocols": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14
+      ],
+      "expectation": "M10 no-sharing control: every one of the 16 protocols gets independent type draws -- preregistered expectation: indep_gpn wins or ties vs shared_gpn (control for the sharing claim)"
+    },
+    "PB-L2W": {
+      "family_index": 108,
+      "teacher_kind": "shared_l2w",
+      "n_protocols": 8,
+      "n_l1_types": 4,
+      "n_l2_types": 2,
+      "protocol_order": "l1_major",
+      "initial_protocols": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "expectation": "M11 wide layer-2-sharing teacher (n_l1_types=4, n_l2_types=2: each layer-2 type shared by 4 protocols) -- preregistered expectation: the DiD contrast vs PB-L2N is negative (widening layer-2 sharing strengthens the mechanism, V1/V2)"
+    },
+    "PB-L2N": {
+      "family_index": 109,
+      "teacher_kind": "shared_l2n",
+      "n_protocols": 8,
+      "n_l1_types": 2,
+      "n_l2_types": 4,
+      "protocol_order": "l1_major",
+      "initial_protocols": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "expectation": "M11 narrow layer-2-sharing teacher (n_l1_types=2, n_l2_types=4: reproduces M9's structure, each layer-2 type shared by 2 protocols) -- the M11 baseline arm of the within-experiment contrast"
+    },
+    "PB-L2W-IND": {
+      "family_index": 110,
+      "teacher_kind": "independent_types8",
+      "n_protocols": 8,
+      "n_l1_types": 4,
+      "n_l2_types": 2,
+      "protocol_order": "l1_major",
+      "initial_protocols": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "expectation": "M11 no-sharing control matched to PB-L2W's architecture -- preregistered expectation: indep_gpn wins or ties vs shared_gpn"
+    },
+    "PB-L2N-IND": {
+      "family_index": 111,
+      "teacher_kind": "independent_types8",
+      "n_protocols": 8,
+      "n_l1_types": 2,
+      "n_l2_types": 4,
+      "protocol_order": "l1_major",
+      "initial_protocols": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "expectation": "M11 no-sharing control matched to PB-L2N's architecture -- preregistered expectation: indep_gpn wins or ties vs shared_gpn"
+    }
+  },
+  "library_hypers": {
+    "amplitude": 0.7,
+    "layer1_lengthscale": 1.0,
+    "layer2_lengthscale": 0.5,
+    "terminal_lengthscale": 0.5
+  },
+  "seed_protocol": "teacher_seed = 41000000 + 100000*family_index + 10*replicate; noise_seed = teacher_seed + 1; inference_seed = teacher_seed + 2.",
+  "visible_gpu_ids": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "total_tasks": 2,
+  "tasks_per_worker": {
+    "0": [
+      [
+        "PB-W16",
+        0
+      ]
+    ],
+    "1": [
+      [
+        "PB-W16",
+        1
+      ]
+    ]
+  }
+}

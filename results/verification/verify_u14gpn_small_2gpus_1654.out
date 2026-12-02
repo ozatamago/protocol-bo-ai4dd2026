@@ -1,0 +1,31 @@
+== gpn_p4096 Wed Dec  2 01:03:32 PM JST 2026
+wrote /home/yusuke.ozaki/program/cx_bayes/ucb/release_verify/u14_cur/results/u14_comparison/v_gpn_small/run_config.json
+total tasks=4 families=['TA3', 'TB', 'TA5', 'TC'] arms=['gpn_p4096'] replicates=1 workers=1 gpus_per_worker=2
+launching worker 0: gpus=[0, 1] tasks=4 log=/home/yusuke.ozaki/program/cx_bayes/ucb/release_verify/u14_cur/results/u14_comparison/v_gpn_small/driver_log_worker0.txt
+all workers finished in 21.99s
+all workers succeeded
+[DIFFERS] rep_0000.npz (7 arrays); timing arrays differ: 1; config keys differ: ['run_name']
+     observed_indices: differs
+     recommendation_index: differs
+     simple_regret: max|diff|=4.243e-03
+SOME_DIFFER
+[DIFFERS] rep_0000.npz (7 arrays); timing arrays differ: 1; config keys differ: ['run_name']
+     observed_indices: differs
+     recommendation_index: differs
+     simple_regret: max|diff|=2.461e-01
+SOME_DIFFER
+[DIFFERS] rep_0000.npz (7 arrays); timing arrays differ: 1; config keys differ: ['run_name']
+     observed_indices: differs
+     recommendation_index: differs
+     simple_regret: max|diff|=5.567e-01
+SOME_DIFFER
+[DIFFERS] rep_0000.npz (7 arrays); timing arrays differ: 1; config keys differ: ['run_name']
+     observed_indices: differs
+     recommendation_index: differs
+     simple_regret: max|diff|=9.814e-01
+SOME_DIFFER
+== gpn_p32768 Wed Dec  2 01:03:55 PM JST 2026
+wrote /home/yusuke.ozaki/program/cx_bayes/ucb/release_verify/u14_cur/results/u14_comparison/v_gpn_small/run_config.json
+total tasks=4 families=['TA3', 'TB', 'TA5', 'TC'] arms=['gpn_p32768'] replicates=1 workers=1 gpus_per_worker=2
+launching worker 0: gpus=[0, 1] tasks=4 log=/home/yusuke.ozaki/program/cx_bayes/ucb/release_verify/u14_cur/results/u14_comparison/v_gpn_small/driver_log_worker0.txt
+slurmstepd-localhost: error: *** JOB 1654 ON localhost CANCELLED AT 2026-12-02T13:04:15 ***

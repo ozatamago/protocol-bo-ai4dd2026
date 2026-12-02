@@ -1,0 +1,27 @@
+[worker 3] JAX 0.10.2 backend=gpu gpu_devices=1 CUDA_VISIBLE_DEVICES=3 gpn_arms=['gpn_p32768'] tasks=32
+[worker 3] compiled GPN backend learner=(5, 0.7, 1.0, 0.25) particles=32,768 seconds=0.36
+[worker 3] compiled GPN backend learner=(5, 0.7, 1.0, 0.5) particles=32,768 seconds=0.00
+[worker 3] family=TA5 rep=0003 seconds=18.98 gpn_p32768:regret=0.0980
+[worker 3] family=TA5 rep=0011 seconds=16.22 gpn_p32768:regret=0.0044
+[worker 3] family=TA5 rep=0019 seconds=18.58 gpn_p32768:regret=0.0000
+[worker 3] family=TA5 rep=0027 seconds=25.74 gpn_p32768:regret=0.0364
+[worker 3] family=TA5 rep=0035 seconds=37.59 gpn_p32768:regret=0.0025
+[worker 3] family=TA5 rep=0043 seconds=23.33 gpn_p32768:regret=0.0029
+[worker 3] family=TA5 rep=0051 seconds=28.09 gpn_p32768:regret=0.0000
+[worker 3] family=TA5 rep=0059 seconds=20.96 gpn_p32768:regret=0.0290
+[worker 3] family=TA5 rep=0067 seconds=30.49 gpn_p32768:regret=0.0134
+[worker 3] family=TA5 rep=0075 seconds=6.69 gpn_p32768:regret=0.0055
+[worker 3] family=TA5 rep=0083 seconds=23.32 gpn_p32768:regret=0.0003
+[worker 3] family=TA5 rep=0091 seconds=18.56 gpn_p32768:regret=0.0141
+[worker 3] family=TA5 rep=0099 seconds=23.33 gpn_p32768:regret=0.0201
+[worker 3] family=TA5 rep=0107 seconds=18.56 gpn_p32768:regret=0.0011
+[worker 3] family=TA5 rep=0115 seconds=25.76 gpn_p32768:regret=0.0080
+[worker 3] family=TA5 rep=0123 seconds=13.85 gpn_p32768:regret=0.0695
+[worker 3] family=TC rep=0003 seconds=43.73 gpn_p32768:regret=0.0653
+[worker 3] family=TC rep=0011 seconds=39.93 gpn_p32768:regret=0.0192
+[worker 3] family=TC rep=0019 seconds=35.17 gpn_p32768:regret=0.3220
+[worker 3] family=TC rep=0027 seconds=39.99 gpn_p32768:regret=0.0003
+[worker 3] family=TC rep=0035 seconds=44.64 gpn_p32768:regret=0.0010
+[worker 3] family=TC rep=0043 seconds=37.59 gpn_p32768:regret=0.0526
+[worker 3] family=TC rep=0051 seconds=42.35 gpn_p32768:regret=0.1502
+[worker 3] family=TC rep=0059 seconds=39.96 gpn_p32768:regret=0.0012
