@@ -188,7 +188,7 @@ same kind of GPU and compared every result array with the published records:
 | Section 4.1 | `gpn_p262144` (two GPUs) | TA3, TB, TA5, TC | 0 | 2x H100 NVL | identical |
 | Section 4.2 | `indep_single`, `random` | PB-W16, PB-WIND16 | 0, 1 | (CPU) | identical |
 | Section 4.2 | `indep_gpn` | PB-W16, PB-WIND16 | 0 | V100 | identical |
-| Section 4.2 | `shared_gpn` (ProtocolUCB) | PB-W16 | 0 | V100 | identical |
+| Section 4.2 | `shared_gpn` (ProtocolUCB) | PB-W16 (0, 1), PB-WIND16 (0) | 0, 1 | V100 | identical |
 | Section 4.2 | `shared_gpn` (ProtocolUCB) | PB-WIND16 (0), PB-W16 (1) | 0, 1 | H100 NVL | identical queries, recommendations and regrets; posterior means differ by at most 2.2e-16 |
 
 "Identical" means that every result array of the published record (objective, queried points, recommendations,
