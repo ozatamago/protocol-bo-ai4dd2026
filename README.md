@@ -15,13 +15,15 @@ one Bayesian model (a Gaussian-process operation map) to each operation type, sh
 uses the type, composes the maps along each graph, and applies an upper confidence bound over protocol-condition
 pairs.
 
-This repository contains the code that produced the paper's results, the run records it produced, and scripts that
-regenerate every experimental number, table and figure of the paper from those records. Re-runs with the released
+This repository contains the code that produced the paper's results, the run records it produced, scripts that
+regenerate every experimental number, table and figure of the paper from those records, and **`protocolucb`, a
+Python package to run ProtocolUCB on your own protocols** (written in Python or in the labcode YAML format). Re-runs with the released
 code reproduce the published records bit for bit ([Verification](#verification-of-the-code-against-the-run-records)).
 
 ## Contents
 
 - [Quick start](#quick-start)
+- [Using ProtocolUCB on your own protocols](#using-protocolucb-on-your-own-protocols)
 - [Repository structure](#repository-structure)
 - [Requirements](#requirements)
 - [Installation](#installation)
@@ -41,10 +43,86 @@ code reproduce the published records bit for bit ([Verification](#verification-o
 git clone https://github.com/ozatamago/protocol-bo-ai4dd2026.git
 cd protocol-bo-ai4dd2026
 python3.12 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt pytest
+pip install -r requirements.txt pytest && pip install -e .
 bash scripts/reproduce_paper.sh      # every number, table and figure of the paper from the run records (CPU, 30 s)
-pytest                               # the same, plus re-runs of the CPU arms compared with the records (CPU, 1 min)
+pytest                               # the same, re-runs of the CPU arms compared with the records, API tests (CPU, 2 min)
+python examples/quickstart.py        # ProtocolUCB on three DNA-assembly protocols in labcode format (CPU, 3 min)
 ```
+
+## Using ProtocolUCB on your own protocols
+
+`pip install -e .` installs the package `protocolucb` (`src/protocolucb/`). It implements the model and the
+acquisition rule of the paper for any library of protocols that share operation types:
+
+- each protocol is a directed acyclic graph of operations; an operation's input is its parents' outputs followed by
+  its own controlled conditions, and only the output of the terminal operation is measured (with Gaussian noise);
+- every operation type is one Gaussian-process operation map (squared-exponential kernel), shared by all its
+  occurrences in all protocols; operations evaluated at identical inputs are evaluated once;
+- the posterior is a particle approximation over the hidden operation maps (whitened latent values), reweighted with
+  the exact likelihood of the terminal layer (Rao-Blackwellised), resampled when the effective sample size falls
+  below 65%, and moved by blocked pCN steps (48 steps in segments of 8, one block per operation type);
+- the next pair maximises the upper confidence bound `mean + sqrt(log(n + 2)) * sd` over the protocol-condition
+  pairs not yet observed, and the recommendation is the pair with the largest posterior mean.
+
+**In Python:**
+
+```python
+from protocolucb import Node, OperationType, Protocol, ProtocolLibrary, ProtocolUCB, grid
+
+conditions = grid(ratio=[1.0, 3.0, 5.0], voltage=[1.5, 1.8, 2.1])          # candidate conditions (9 rows)
+def assembly_protocol(name, method):
+    return Protocol(name, [
+        Node("mix", "Mix", conditions=("ratio",)),
+        Node("assembly", method, parents=("mix",)),
+        Node("electroporation", "Electroporation", parents=("assembly",), conditions=("voltage",)),
+        Node("sequencing", "Sequencing", parents=("electroporation",)),   # terminal: the measured response
+    ], output="sequencing", candidates=conditions)
+
+library = ProtocolLibrary(
+    [assembly_protocol("golden_gate", "GoldenGate"), assembly_protocol("gibson", "Gibson")],
+    [OperationType("Mix", amplitude=0.7, lengthscale=2.0),               # one lengthscale per input dimension
+     OperationType("Electroporation", lengthscale=(0.5, 0.3))],          # (assembly output, voltage); others: defaults
+)
+optimizer = ProtocolUCB(library, noise_std=0.05, n_particles=4096)
+
+optimizer.observe("golden_gate", {"ratio": 3.0, "voltage": 1.8}, 0.42)  # initial data (candidate dict or index)
+for _ in range(20):
+    s = optimizer.suggest()                                             # s.protocol, s.index, s.conditions
+    y = run_in_the_lab(s.protocol, s.conditions)                       # your experiment
+    optimizer.observe(s.protocol, s.index, y)
+best = optimizer.recommend()                                            # largest posterior mean
+mean, sd = optimizer.posterior_by_protocol()["gibson"]                 # posterior over one protocol's candidates
+```
+
+**From labcode / ofplang-proto YAML** ([format](https://github.com/kaizu/ofplang-proto/tree/main/samples)):
+operations of the same `type` share one operation map, connections between operations become the graph, protocol
+inputs connected to an operation become its conditions, and the operation connected to the protocol output is the
+terminal one; labware handling (`ServePlate96`, `StoreLabware`) is passed through.
+
+```python
+from protocolucb import load_labcode
+library = load_labcode(["golden_gate.yaml", "gibson.yaml", "yeast_assembly.yaml"],
+                       candidates={"golden_gate": grid(cycles=[10, 30, 50], insert_vector_ratio=[1, 3, 5], voltage_kv=[1.5, 1.8, 2.1]),
+                                   ...},
+                       operation_types=[...])
+```
+
+See [examples/quickstart.py](examples/quickstart.py) and [examples/dna_assembly/](examples/dna_assembly/) for a
+complete run.
+
+**Practical notes.**
+- Put the conditions on scales where the lengthscales are meaningful (or give one lengthscale per input in the units
+  of that input). Operation outputs have the prior scale of `amplitude`; the paper used amplitude 0.7 and
+  lengthscales 1.0 (first-stage operations on conditions in [-1, 1]) and 0.5 (operations on upstream outputs).
+- The terminal (measured) operation is integrated out exactly and must be a type that does not occur elsewhere.
+- The cost grows with the number of distinct input points of each hidden operation type (a Cholesky factorisation
+  per particle) and with the number of particles. Small libraries run on a CPU; for libraries of the paper's size
+  (16 protocols x 64 conditions) use a GPU and 16,384 particles, as in the paper. On machines with more than
+  64 cores, OpenBLAS can fail inside JAX on the CPU; restrict the cores (e.g. `taskset -c 0-15`).
+- Validation: `tests/test_api.py` checks the exact Gaussian-process limit, agreement with importance sampling, and
+  that the network of the 16-protocol library of Section 4.2 written with this API reproduces the paper's objective
+  draws (to 2e-8). `validation/` runs the API on the paper's Section 4.2 replicates and compares its regrets with the
+  paper's ProtocolUCB records (see [Validation of the protocolucb API](#validation-of-the-protocolucb-api)).
 
 ## Repository structure
 
@@ -53,7 +131,10 @@ pytest                               # the same, plus re-runs of the CPU arms co
 ├── results/       run records of Sections 4.1 and 4.2, and the logs of the verification (results/README.md)
 ├── analysis/      Figure 2, the executed-query figure, and every number of the paper, from the run records
 ├── scripts/       reproduce_paper.sh, run_section41.sh, run_section42.sh, comparison and check tools
-├── tests/         regression tests (run by GitHub Actions on every push)
+├── src/protocolucb/  the ProtocolUCB package for your own protocols (Python API and labcode loader)
+├── examples/      quickstart.py and DNA-assembly protocols in labcode format
+├── validation/    the API on the paper's Section 4.2 replicates, compared with the paper's records
+├── tests/         regression tests and API tests (run by GitHub Actions on every push)
 ├── workflows/     the driver script of the Section 4.2 runs, as run on the authors' machine
 ├── paper/         LaTeX source of the camera-ready paper
 └── docs/          figures of this README

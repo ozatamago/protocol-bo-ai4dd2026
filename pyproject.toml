@@ -14,6 +14,7 @@ dependencies = [
     "pillow==12.2.0",
     "jax==0.10.2",
     "jaxlib==0.10.2",
+    "pyyaml>=6",
 ]
 
 [project.optional-dependencies]
@@ -25,10 +26,14 @@ test = ["pytest>=8"]
 Paper = "https://openreview.net/forum?id=UWMCL1kx7y"
 Repository = "https://github.com/ozatamago/protocol-bo-ai4dd2026"
 
-# The experiment scripts are run in place from experiments/ (they import each other from that directory);
-# this file only declares the environment, so nothing is installed as a package.
-[tool.setuptools]
-py-modules = []
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+# The package protocolucb (src/) is the reusable API. The experiment scripts of the paper are run in place from
+# experiments/ (they import each other from that directory) and are not installed.
+[tool.setuptools.packages.find]
+where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

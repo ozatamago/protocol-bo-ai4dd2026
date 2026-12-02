@@ -6,3 +6,5 @@ results/*/tutorial_*/
 results/*/verify_*/
 results/*/rerun_*/
 results/*/smoke_*/
+results/api_validation/*/claims/
+*.egg-info/

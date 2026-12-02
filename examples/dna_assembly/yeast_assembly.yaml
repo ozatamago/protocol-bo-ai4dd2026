@@ -1,0 +1,38 @@
+# Automated DNA construction by YeastAssembly (Figure 1 of the paper), in the labcode / ofplang-proto format.
+# Mix, Electroporation, Culture and Sequencing are shared with the other protocols of this directory.
+input:
+  - id: insert_vector_ratio
+    type: Float
+  - id: recovery_h
+    type: Float
+  - id: voltage_kv
+    type: Float
+output:
+  - id: correct_fraction
+    type: Float
+operations:
+  - id: serve_plate
+    type: ServePlate96
+  - id: mix
+    type: Mix
+  - id: assembly
+    type: YeastAssembly
+  - id: electroporation
+    type: Electroporation
+  - id: culture
+    type: Culture
+  - id: sequencing
+    type: Sequencing
+  - id: store_plate
+    type: StoreLabware
+connections:
+  - {input: [serve_plate, plate], output: [mix, plate]}
+  - {input: [input, insert_vector_ratio], output: [mix, ratio]}
+  - {input: [mix, plate], output: [assembly, plate]}
+  - {input: [input, recovery_h], output: [assembly, recovery_h]}
+  - {input: [assembly, plate], output: [electroporation, plate]}
+  - {input: [input, voltage_kv], output: [electroporation, voltage]}
+  - {input: [electroporation, plate], output: [culture, plate]}
+  - {input: [culture, plate], output: [sequencing, plate]}
+  - {input: [sequencing, plate], output: [store_plate, plate]}
+  - {input: [sequencing, value], output: [output, correct_fraction]}
