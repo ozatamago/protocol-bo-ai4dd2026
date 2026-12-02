@@ -109,7 +109,7 @@ dimension (`name#d`).
 | [LabOP](https://bioprotocols.github.io/labop) (RDF; `pip install -e ".[labop]"`) | `load_labop` | `CallBehaviorAction` primitives; object flows and containers; bookkeeping primitives passed through | value pins named in `parameters` (`labop_parameters` lists them) | the action feeding the output parameter, or `output` |
 | [Autoprotocol](https://autoprotocol.org) JSON | `load_autoprotocol` | instruction `op`s; containers (`refs`); seal/cover passed through; repeated ops merged | `${name}` placeholders, or field paths in `parameters` | the last measurement, or `output` |
 | protocolucb YAML (`protocolucb.spec`) | `load_spec` | `operations` with `type`, `parents` | `conditions` with candidates | `output` |
-| [protocols.io](https://www.protocols.io) (`pip install -e ".[llm]"`) | `protocolucb.protocolsio` | structured by Claude into the protocolucb YAML format, for review | numeric parameters stated in the steps, with candidates around them | the measurement step |
+| [protocols.io](https://www.protocols.io) (`pip install -e ".[llm,ofplang]"`) | `protocolucb.protocolsio` | structured by Claude, written as an ofplang v0 document (validated) for review | numeric parameters stated in the steps, with candidates around them (in `<name>.conditions.yaml`) | the measurement step |
 
 ```python
 from protocolucb import load_labop, labop_parameters, load_autoprotocol, grid
@@ -124,17 +124,19 @@ library = load_autoprotocol(["examples/autoprotocol/od_assay.json"],   # "${incu
 
 **protocols.io.** Protocols there are written for people, so `protocolucb.protocolsio` asks Claude (Claude Opus 5.5,
 structured JSON output) to propose the operations, their types and dependencies, the tunable numeric parameters with
-candidate values, and the measured output, and writes the proposal as protocolucb YAML. Operation types found in
-earlier protocols are passed to the next one, so the same operation gets the same type across protocols. Review and
-edit the YAML before optimising: it is a model's proposal.
+candidate values, and the measured output. From that structure it builds an **ofplang v0 document**
+deterministically (atomic processes for the operation types, a composite `main` wiring them, numeric entry inputs for
+the conditions), validates it with the `ofplang` package, and writes `<name>.ofplang.yaml` plus `<name>.conditions.yaml`
+(candidate values, units, source steps and the model's assumptions, for which ofplang has no place). Operation types
+found in earlier protocols are passed to the next one, so the same operation gets the same type across protocols.
+Review and edit both files before optimising; the documents are ordinary ofplang and can be shared as such.
 
 ```python
-from protocolucb.protocolsio import fetch_protocol, structure_protocols, save_spec
-from protocolucb import load_spec
+from protocolucb.protocolsio import fetch_protocol, structure_protocols, save_ofplang, load_structured
 protocols = [fetch_protocol(pid, token=PROTOCOLS_IO_TOKEN) for pid in (12345, 67890)]
-for spec in structure_protocols(protocols):          # needs ANTHROPIC_API_KEY (or ant auth login)
-    save_spec(spec, f"{spec['name']}.yaml")          # -> review and edit these files
-library = load_spec(["protocol_a.yaml", "protocol_b.yaml"])
+paths = [save_ofplang(s, "structured/")[0]           # needs ANTHROPIC_API_KEY (or ant auth login)
+         for s in structure_protocols(protocols)]    # -> review structured/*.ofplang.yaml, *.conditions.yaml
+library = load_structured(paths)                     # = load_ofplang with the candidates of the conditions files
 ```
 
 See [examples/quickstart.py](examples/quickstart.py), [examples/dna_assembly/](examples/dna_assembly/) and

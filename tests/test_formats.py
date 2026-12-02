@@ -73,32 +73,60 @@ def test_spec_format():
     assert {t.name: t.lengthscale for t in lib.compiled.types}["Mix"] == 2.0
 
 
-def test_protocolsio_structuring_with_a_stub_client(tmp_path):
-    from protocolucb.protocolsio import protocol_text, save_spec, structure_protocols
+RAW = {"name": "od assay", "output": "measure", "measured_quantity": "OD600", "assumptions": ["none"],
+       "operations": [
+           {"id": "mix", "type": "Mix", "parents": [], "conditions": ["insert_volume"], "steps": ["1"], "note": ""},
+           {"id": "buffer", "type": "PrepareBuffer", "parents": [], "conditions": ["salt_mM"], "steps": ["2"], "note": ""},
+           {"id": "incubate", "type": "Incubate", "parents": ["mix", "buffer"], "conditions": ["temp"], "steps": ["3"], "note": ""},
+           {"id": "dilute", "type": "Dilute", "parents": ["incubate"], "conditions": [], "steps": ["4"], "note": ""},
+           {"id": "measure", "type": "MeasureAbsorbance", "parents": ["dilute", "incubate"], "conditions": [], "steps": ["5"], "note": ""}],
+       "conditions": [
+           {"name": "insert_volume", "unit": "uL", "stated_value": "2", "candidates": [1, 2, 4], "step": "1", "reason": ""},
+           {"name": "salt_mM", "unit": "mM", "stated_value": "50", "candidates": [25, 50], "step": "2", "reason": ""},
+           {"name": "temp", "unit": "C", "stated_value": "37", "candidates": [30, 37, 42], "step": "3", "reason": ""}]}
+
+
+class StubMessages:
+    def __init__(self):
+        self.calls = []
+
+    def create(self, **kw):
+        self.calls.append(kw)
+        return SimpleNamespace(stop_reason="end_turn", content=[SimpleNamespace(type="text", text=json.dumps(RAW))])
+
+
+def test_protocolsio_to_ofplang(tmp_path):
+    from protocolucb.protocolsio import load_structured, protocol_text, save_ofplang, structure_protocols
 
     proto = {"title": "OD assay", "steps": [
         {"number": "1", "step": json.dumps({"blocks": [{"text": "Mix 2 µL insert with vector."}], "entityMap": {}})},
-        {"number": "2", "step": "Incubate at 37 °C for 60 min."},
-        {"number": "3", "step": "Measure OD600."}]}
+        {"number": "5", "step": "Measure OD600."}]}
     assert "Step 1: Mix 2 µL insert with vector." in protocol_text(proto)
-    raw = {"name": "od", "output": "measure", "measured_quantity": "OD600", "assumptions": ["none"],
-           "operations": [{"id": "mix", "type": "Mix", "parents": [], "conditions": ["insert_volume"], "steps": ["1"], "note": ""},
-                          {"id": "incubate", "type": "Incubate", "parents": ["mix"], "conditions": ["temp"], "steps": ["2"], "note": ""},
-                          {"id": "measure", "type": "MeasureAbsorbance", "parents": ["incubate"], "conditions": [], "steps": ["3"], "note": ""}],
-           "conditions": [{"name": "insert_volume", "unit": "uL", "stated_value": "2", "candidates": [1, 2, 4], "step": "1", "reason": ""},
-                          {"name": "temp", "unit": "C", "stated_value": "37", "candidates": [30, 37, 42], "step": "2", "reason": ""}]}
-    calls = []
-
-    class Messages:
-        def create(self, **kw):
-            calls.append(kw)
-            return SimpleNamespace(stop_reason="end_turn", content=[SimpleNamespace(type="text", text=json.dumps(raw))])
-
-    client = SimpleNamespace(beta=SimpleNamespace(messages=Messages()))
-    specs = structure_protocols([proto, proto], client=client)
-    assert calls[0]["model"] == "claude-opus-5-5" and calls[0]["output_config"]["format"]["type"] == "json_schema"
-    assert "Mix" in calls[1]["messages"][0]["content"]  # known types passed on to the next protocol
-    path = save_spec(specs[0], tmp_path / "od.yaml")
-    lib = load_spec([path])
+    stub = StubMessages()
+    structures = structure_protocols([proto, proto], client=SimpleNamespace(beta=SimpleNamespace(messages=stub)))
+    assert stub.calls[0]["model"] == "claude-opus-5-5" and stub.calls[0]["output_config"]["format"]["type"] == "json_schema"
+    assert "Mix" in stub.calls[1]["messages"][0]["content"]  # known types passed on to the next protocol
+    doc_path, cond_path = save_ofplang(structures[0], tmp_path)  # validated with the ofplang package if installed
+    assert doc_path.name == "od_assay.ofplang.yaml" and cond_path.exists()
+    lib = load_structured([doc_path])
     p = lib.protocols[0]
-    assert p.n_candidates == 9 and by_id(p)["measure"].parents == ("incubate",)
+    n = by_id(p)
+    assert p.n_candidates == 18 and p.output == "measure"
+    assert n["incubate"].parents == ("mix", "buffer") and n["incubate"].conditions == ("temp",)
+    assert set(n["measure"].parents) == {"dilute", "incubate"}  # sample from dilute, Float result from incubate
+
+
+def test_generated_ofplang_is_valid(tmp_path):
+    ofplang = pytest.importorskip("ofplang")
+    from protocolucb.protocolsio import save_ofplang
+
+    doc_path, _ = save_ofplang(RAW, tmp_path, validate=False)
+    result = ofplang.validate(str(doc_path))
+    assert result.ok, [(d.code, d.path, d.message) for d in result.diagnostics]
+
+
+def test_protocolsio_to_spec(tmp_path):
+    from protocolucb.protocolsio import save_spec
+
+    lib = load_spec([save_spec(RAW, tmp_path / "od.yaml")])
+    assert by_id(lib.protocols[0])["measure"].type == "MeasureAbsorbance"

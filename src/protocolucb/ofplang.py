@@ -31,7 +31,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from .library import Node, OperationType, Protocol, ProtocolLibrary
+from ._graph import adapt_operation_types, build_protocol, split_types_by_input_dim
+from .library import OperationType, Protocol, ProtocolLibrary
 
 PRIMITIVE_DATA = {"Bool", "Int", "Float", "String"}
 
@@ -331,17 +332,10 @@ def protocols_from_ofplang(source, candidates: Mapping[str, Sequence[float]], *,
         if len(flat) != 1 or not isinstance(flat[0], Out):
             raise ValueError(f"{name}: the output {output!r} must come from exactly one modelled operation")
         terminal = flat[0].node
-        keep, stack = set(), [terminal]
-        while stack:
-            q = stack.pop()
-            if q not in keep:
-                keep.add(q)
-                stack.extend(u.nodes[q][1])
-        nodes = [Node(p, proc_name, tuple(parents), tuple(conds)) for p, (proc_name, parents, conds) in u.nodes.items() if p in keep]
-        used = {c for n in nodes for c in n.conditions}
         label = ", ".join(f"{k.split(':', 1)[1]}={v}" for k, v in sorted(choices.items()))
-        protocols.append(Protocol(f"{name}[{label}]" if label else name, nodes, terminal,
-                                  {k: v for k, v in candidates.items() if k in used}))
+        protocols.append(build_protocol(f"{name}[{label}]" if label else name,
+                                        {p: (proc_name, parents, conds) for p, (proc_name, parents, conds) in u.nodes.items()},
+                                        terminal, candidates))
     return protocols
 
 
@@ -360,4 +354,5 @@ def load_ofplang(sources: Mapping[str, Any] | Sequence[Any], candidates: Mapping
     protocols = []
     for name, src in items:
         protocols += protocols_from_ofplang(src, candidates[name], name=name, **kwargs)
-    return ProtocolLibrary(protocols, operation_types)
+    protocols = split_types_by_input_dim(protocols)
+    return ProtocolLibrary(protocols, adapt_operation_types(protocols, operation_types))
